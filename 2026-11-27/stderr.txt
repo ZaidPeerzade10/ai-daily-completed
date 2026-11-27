@@ -1,0 +1,24 @@
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/xgboost/training.py:200: UserWarning: [16:11:59] WARNING: /__w/xgboost/xgboost/src/learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/xgboost/training.py:200: UserWarning: [16:12:00] WARNING: /__w/xgboost/xgboost/src/learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/xgboost/training.py:200: UserWarning: [16:12:00] WARNING: /__w/xgboost/xgboost/src/learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/xgboost/training.py:200: UserWarning: [16:12:00] WARNING: /__w/xgboost/xgboost/src/learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/xgboost/training.py:200: UserWarning: [16:12:00] WARNING: /__w/xgboost/xgboost/src/learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/xgboost/training.py:200: UserWarning: [16:12:00] WARNING: /__w/xgboost/xgboost/src/learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
