@@ -1,0 +1,91 @@
+--- 1. Synthetic Data Generation and Target Variable Definition ---
+Number of leads: 1000
+Number of interactions: 15100
+Prediction Cutoff Date: 2023-01-01
+Target variable distribution (will_convert_next_30d):
+will_convert_next_30d
+0    0.997
+1    0.003
+Name: proportion, dtype: float64
+
+Sample leads data:
+  lead_id region  ... _actual_conversion_date will_convert_next_30d
+0   L0000   East  ...                     NaT                     0
+1   L0001   West  ...                     NaT                     0
+2   L0002  North  ...                     NaT                     0
+3   L0003   East  ...                     NaT                     0
+4   L0004   East  ...                     NaT                     0
+
+[5 rows x 7 columns]
+
+Sample interactions data:
+  interaction_id lead_id interaction_type  timestamp
+0         I00000   L0416       email_open 2022-06-16
+1         I00001   L0259     demo_request 2022-04-21
+2         I00002   L0672    website_visit 2022-06-21
+3         I00003   L0818   download_asset 2022-12-09
+4         I00004   L0674       email_open 2022-01-04
+
+--- 2. SQL-based Time-Series Feature Engineering ---
+Engineered features sample:
+  lead_id lead_creation_date  ...  days_since_last_interaction  company_size
+0   L0000         2022-10-15  ...                        357.0         Large
+1   L0001         2022-02-04  ...                        354.0         Small
+2   L0002         2022-05-27  ...                        343.0         Small
+3   L0003         2022-07-20  ...                        350.0         Small
+4   L0004         2021-05-27  ...                          NaN        Medium
+
+[5 rows x 7 columns]
+Data shape after feature engineering: (1000, 13)
+Missing values in engineered features before imputation:
+lead_age_at_cutoff              0
+total_interactions_ever         0
+days_since_last_interaction    65
+dtype: int64
+
+--- 3. Data Preprocessing Pipeline ---
+Numerical features: ['lead_age_at_cutoff', 'total_interactions_ever', 'num_interactions_prev_7d', 'num_interactions_prev_30d', 'num_demo_requests_prev_60d', 'days_since_last_interaction']
+Categorical features: ['region', 'industry']
+Ordinal features: ['company_size']
+
+Training set size: 800 samples
+Test set size: 200 samples
+Training target distribution:
+will_convert_next_30d
+0    0.9975
+1    0.0025
+Name: proportion, dtype: float64
+Test target distribution:
+will_convert_next_30d
+0    0.995
+1    0.005
+Name: proportion, dtype: float64
+
+Training the model...
+Model training complete.
+
+--- 4. Model Evaluation on Test Set ---
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      1.00      1.00       199
+           1       0.00      0.00      0.00         1
+
+    accuracy                           0.99       200
+   macro avg       0.50      0.50      0.50       200
+weighted avg       0.99      0.99      0.99       200
+
+AUC-ROC Score: 0.4648
+
+Confusion Matrix:
+[[199   0]
+ [  1   0]]
+True Positives (actual=1, pred=1): 0
+False Positives (actual=0, pred=1): 0
+True Negatives (actual=0, pred=0): 199
+False Negatives (actual=1, pred=0): 1
+
+Area Under the Precision-Recall Curve (AUC-PR): 0.0025
+
+--- Pipeline Execution Complete ---
