@@ -1,0 +1,92 @@
+--- 1. Data Generation and Initial Setup ---
+Generated 5000 leads and 25178 interactions.
+Prediction Cutoff Date: 2023-09-30
+Leads head:
+     lead_id creation_date  ... num_employees _actual_conversion_date
+0  lead_0000    2023-02-04  ...        1465.0                     NaT
+1  lead_0001    2022-09-10  ...        1406.0                     NaT
+2  lead_0002    2022-01-16  ...         918.0              2022-06-09
+3  lead_0003    2022-12-16  ...        2497.0                     NaT
+4  lead_0004    2022-11-05  ...        2245.0              2023-01-11
+
+[5 rows x 9 columns]
+Interactions head:
+      lead_id interaction_date interaction_type
+1   lead_1899       2023-07-05        page_view
+3   lead_4568       2023-02-09        page_view
+4   lead_0039       2022-03-26        page_view
+7   lead_2586       2022-10-25        call_made
+10  lead_0878       2022-07-03        page_view
+
+--- 2. Target Variable Creation ---
+Target variable created. Conversion window: 2023-09-30 to 2023-10-30
+Number of converters in next 30 days: 36
+Conversion rate in window: 0.72%
+
+--- 3. Time-Series Feature Engineering (SQL) ---
+Engineered features head:
+     lead_id  ...  num_form_submits_prev_60d
+0  lead_0000  ...                          0
+1  lead_0001  ...                          0
+2  lead_0002  ...                          0
+3  lead_0003  ...                          1
+4  lead_0004  ...                          1
+
+[5 rows x 10 columns]
+Features DataFrame shape: (5000, 10)
+Nulls in engineered features:
+Series([], dtype: int64)
+
+--- 4. Dataset Integration and Feature Identification ---
+Master DataFrame shape: (5000, 19)
+Numerical features: ['annual_revenue_usd', 'num_employees', 'total_interactions_all_time', 'days_since_last_interaction', 'num_interactions_prev_7d', 'num_interactions_prev_30d', 'num_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_60d', 'num_page_views_prev_60d', 'num_form_submits_prev_60d', 'days_since_creation_at_cutoff', 'avg_interaction_freq_60d']
+Categorical features: ['region', 'industry', 'company_size', 'lead_source']
+Target distribution:
+will_convert_next_30d
+False    4964
+True       36
+Name: count, dtype: int64
+
+--- 5. Data Preprocessing: Imputation, Encoding, and Scaling ---
+Preprocessing pipeline created.
+
+--- 6. Model Training, Prediction, and Evaluation for Imbalanced Data ---
+Training data shape: (4000, 17), Test data shape: (1000, 17)
+Train target distribution:
+will_convert_next_30d
+False    0.99275
+True     0.00725
+Name: proportion, dtype: float64
+Test target distribution:
+will_convert_next_30d
+False    0.993
+True     0.007
+Name: proportion, dtype: float64
+Training model...
+Model training complete.
+
+--- Model Evaluation ---
+
+Classification Report:
+              precision    recall  f1-score   support
+
+       False       0.99      1.00      1.00       993
+        True       0.00      0.00      0.00         7
+
+    accuracy                           0.99      1000
+   macro avg       0.50      0.50      0.50      1000
+weighted avg       0.99      0.99      0.99      1000
+
+
+Confusion Matrix:
+[[993   0]
+ [  7   0]]
+True Negatives (Correctly predicted non-converters): 993
+False Positives (Incorrectly predicted converters): 0
+False Negatives (Incorrectly predicted non-converters): 7
+True Positives (Correctly predicted converters): 0
+
+ROC AUC Score: 0.7051
+Precision-Recall AUC: 0.0132
+
+--- Pipeline Execution Complete ---
