@@ -1,0 +1,33 @@
+Step 1: Synthetic Data Generation and Cutoff Definition...
+Generated 2500 leads and 13464 interactions.
+
+Step 2: Time-Series Feature Engineering via SQL...
+Engineered features for 2500 leads.
+
+Step 3: Target Variable Construction...
+Target distribution:
+ will_convert_next_30d
+0    0.9868
+1    0.0132
+Name: proportion, dtype: float64
+
+Step 4 & 5: Data Preprocessing, Imputation, Encoding & Scaling...
+
+Step 6: Model Training with Imbalanced Data Handling...
+
+Step 7: Comprehensive Model Evaluation...
+ROC-AUC Score: 0.9451
+PR-AUC Score:  0.1611
+Optimal Threshold (Max F1): 0.4711
+
+Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+           0       0.99      0.98      0.99       617
+           1       0.25      0.50      0.33         8
+
+    accuracy                           0.97       625
+   macro avg       0.62      0.74      0.66       625
+weighted avg       0.98      0.97      0.98       625
+
+Pipeline execution completed successfully.

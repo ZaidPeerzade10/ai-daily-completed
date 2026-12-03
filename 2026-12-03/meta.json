@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-03",
+  "timestamp": "2026-12-03T04:09:14.087317Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- 1. Generating Synthetic Data & Setting Cutoff ---\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-03/solution_attempt_1.py\", line 29, in <module>\n    lead_ids = [f\"LEAD_{i:04d}\"] * n_leads\nNameError: name 'i' is not defined. Did you mean: 'id'?\n",
+      "review": {
+        "score": 0.0,
+        "pass": false,
+        "short_feedback": "Code fails with a NameError on startup.",
+        "detailed_feedback": "The script crashes immediately at line 29 due to a `NameError: name 'i' is not defined` when attempting to define `lead_ids` using a list comprehension (`[f\"LEAD_{i:04d}\"] * n_leads`). Because the script throws an unhandled exception before completing any of the machine learning pipeline steps, it fails the task completely.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "================================================================================\nSTEP 1: Synthetic Data Generation and Cutoff Definition\n================================================================================\nGenerated 2000 leads and 10000 interactions.\nGlobal Prediction Cutoff Date: 2023-06-01\n\n================================================================================\nSTEP 2 & 3: Time-Series Feature Engineering via SQL & Target Construction\n================================================================================\nTarget distribution:\nwill_convert_next_30d\n0    0.914\n1    0.086\nName: proportion, dtype: float64\n\n================================================================================\nSTEP 4 & 5: Data Preprocessing, Imputation, Encoding, and Scaling\n================================================================================\nNumerical features: ['company_size', 'budget', 'total_interactions_all_time', 'num_interactions_prev_30d', 'num_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_pricing_views_prev_30d']\nCategorical features: ['industry', 'lead_source']\n\n================================================================================\nSTEP 6: Model Training with Imbalanced Data Handling\n================================================================================\nModel training completed successfully.\n\n================================================================================\nSTEP 7: Comprehensive Model Evaluation\n================================================================================\nROC-AUC Score : 0.4622\nPR-AUC Score  : 0.0745\nOptimal Threshold (F1-optimized): 0.3245\n\nClassification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n           0       0.97      0.16      0.27       366\n           1       0.09      0.94      0.17        34\n\n    accuracy                           0.22       400\n   macro avg       0.53      0.55      0.22       400\nweighted avg       0.89      0.22      0.26       400\n\nPipeline execution complete.\n",
+      "stderr": "",
+      "review": {
+        "score": 0.65,
+        "pass": false,
+        "short_feedback": "Pipeline runs successfully without errors, but the model performance is worse than random guessing.",
+        "detailed_feedback": "The candidate's code is exceptionally well-structured, thoroughly implementing time-series SQL feature engineering, data preprocessing pipelines, handling missing values, and imbalanced dataset strategies. However, a major architectural issue exists in the feature engineering and target definition phase: the ROC-AUC score is 0.46, which is worse than a random baseline (0.5). This indicates a strong probability of data leakage, contradictory target-feature logic, or a misalignment between the historical cutoff windows and the target prediction window. Specifically, the model relies on historical features that negatively correlate or conflict with future conversion due to how the synthetic generation and SQL cutoff logic interacted.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 3,
+      "code_file": "solution_attempt_3.py",
+      "stdout": "Step 1: Synthetic Data Generation and Cutoff Definition...\nGenerated 2500 leads and 13464 interactions.\n\nStep 2: Time-Series Feature Engineering via SQL...\nEngineered features for 2500 leads.\n\nStep 3: Target Variable Construction...\nTarget distribution:\n will_convert_next_30d\n0    0.9868\n1    0.0132\nName: proportion, dtype: float64\n\nStep 4 & 5: Data Preprocessing, Imputation, Encoding & Scaling...\n\nStep 6: Model Training with Imbalanced Data Handling...\n\nStep 7: Comprehensive Model Evaluation...\nROC-AUC Score: 0.9451\nPR-AUC Score:  0.1611\nOptimal Threshold (Max F1): 0.4711\n\nClassification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n           0       0.99      0.98      0.99       617\n           1       0.25      0.50      0.33         8\n\n    accuracy                           0.97       625\n   macro avg       0.62      0.74      0.66       625\nweighted avg       0.98      0.97      0.98       625\n\nPipeline execution completed successfully.\n",
+      "stderr": "",
+      "review": {
+        "score": 1.0,
+        "pass": true,
+        "short_feedback": "The machine learning pipeline fully satisfies all requirements, executing cleanly with comprehensive time-series feature engineering and robust evaluation.",
+        "detailed_feedback": "The candidate code successfully implements all components of the requested task. It constructs realistic synthetic data matching the domain, correctly incorporates a time cutoff using SQLite for temporal feature engineering, and constructs the target variable based on the subsequent 30-day conversion window. The preprocessing pipeline properly uses scikit-learn Transformers inside a unified Pipeline to prevent data leakage. Furthermore, it appropriately addresses class imbalance using class weighting and evaluates the model using suitable metrics for imbalanced binary classification (ROC-AUC, PR-AUC, and an optimized F1 threshold). The execution completed without any runtime errors or warnings.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
