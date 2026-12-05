@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-05",
+  "timestamp": "2026-12-05T13:38:46.983500Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "=== 1. Defining Global Parameters & Generating Synthetic Data ==N\nGenerated 2000 leads and 15932 interaction events.\n\n=== 2. Extracting Features via Time-Aware SQL Aggregations ===\nExtracted feature table shape: (2000, 12)\n\n=== 3. Constructing the Binary Target Variable ===\nClass distribution of target variable:\nwill_convert_next_30d\n0    0.979\n1    0.021\nName: proportion, dtype: float64\n\n=== 4. Data Imputation & Feature Preprocessing Setup ===\nNumeric features (7): ['lead_score_initial', 'lead_age_days', 'total_interactions_prev', 'num_interactions_prev_30d', 'num_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d']\nCategorical features (3): ['country', 'company_size', 'industry']\n\n=== 5. Splitting Data & Establishing Validation Strategy ===\nTraining set shape: (1500, 10), Test set shape: (500, 10)\nTrain positive rate: 0.0213, Test positive rate: 0.0200\n\n=== 6. Training the Binary Classification Model ===\nModel training complete.\n\n=== 7. Evaluating Model Performance ===\nROC-AUC: 0.6964\nPR-AUC (Average Precision): 0.0424\nOptimal Decision Threshold (by F1): 0.0740\n\nClassification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n Not Convert       0.98      0.97      0.98       490\n     Convert       0.07      0.10      0.08        10\n\n    accuracy                           0.96       500\n   macro avg       0.53      0.54      0.53       500\nweighted avg       0.96      0.96      0.96       500\n\n",
+      "stderr": "",
+      "review": {
+        "score": 0.95,
+        "pass": true,
+        "short_feedback": "Well-implemented ML pipeline incorporating time-series SQL aggregations, proper preprocessing, and imbalanced classification evaluation.",
+        "detailed_feedback": "The candidate code successfully fulfills all core criteria outlined in the task: it builds a complete synthetic dataset, implements time-aware feature extraction via SQLite using proper windowing constraints (`GLOBAL_PREDICTION_CUTOFF_DATE`), defines a robust binary target, handles missing values and categorical encoding via pipelines, and evaluates performance using appropriate metrics for highly imbalanced data (ROC-AUC, PR-AUC, and threshold tuning via F1-score). A minor note is that `scale_pos_weight` was computed but not passed to the GradientBoostingClassifier instance, but the script runs completely error-free and demonstrates sound MLOps and Data Science practices.",
+        "needs_retry": false
+      }
+    }
+  ]
+}

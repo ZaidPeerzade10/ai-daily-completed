@@ -1,0 +1,39 @@
+=== 1. Defining Global Parameters & Generating Synthetic Data ==N
+Generated 2000 leads and 15932 interaction events.
+
+=== 2. Extracting Features via Time-Aware SQL Aggregations ===
+Extracted feature table shape: (2000, 12)
+
+=== 3. Constructing the Binary Target Variable ===
+Class distribution of target variable:
+will_convert_next_30d
+0    0.979
+1    0.021
+Name: proportion, dtype: float64
+
+=== 4. Data Imputation & Feature Preprocessing Setup ===
+Numeric features (7): ['lead_score_initial', 'lead_age_days', 'total_interactions_prev', 'num_interactions_prev_30d', 'num_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d']
+Categorical features (3): ['country', 'company_size', 'industry']
+
+=== 5. Splitting Data & Establishing Validation Strategy ===
+Training set shape: (1500, 10), Test set shape: (500, 10)
+Train positive rate: 0.0213, Test positive rate: 0.0200
+
+=== 6. Training the Binary Classification Model ===
+Model training complete.
+
+=== 7. Evaluating Model Performance ===
+ROC-AUC: 0.6964
+PR-AUC (Average Precision): 0.0424
+Optimal Decision Threshold (by F1): 0.0740
+
+Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+ Not Convert       0.98      0.97      0.98       490
+     Convert       0.07      0.10      0.08        10
+
+    accuracy                           0.96       500
+   macro avg       0.53      0.54      0.53       500
+weighted avg       0.96      0.96      0.96       500
+
