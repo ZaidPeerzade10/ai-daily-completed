@@ -1,0 +1,2 @@
+/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-06/solution_attempt_1.py:247: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+  pr_auc = np.trapz(recalls, precisions)

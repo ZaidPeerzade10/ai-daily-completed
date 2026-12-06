@@ -1,0 +1,29 @@
+Generating synthetic dataset...
+Extracting time-series features via SQLite...
+Defining target variable and setting up preprocessing pipeline...
+Class distribution of target (will_convert_next_30d):
+will_convert_next_30d
+0    0.986
+1    0.014
+Name: proportion, dtype: float64
+Splitting data and training gradient boosting model...
+
+--- Evaluating Model Performance ---
+Optimal Decision Threshold (Max F1): 0.5259
+ROC-AUC: 0.6955
+PR-AUC:  0.0336
+Validation F1-Score (at optimal threshold): 0.2069
+
+Classification Report (at optimal threshold):
+              precision    recall  f1-score   support
+
+           0       0.99      0.96      0.98       493
+           1       0.14      0.43      0.21         7
+
+    accuracy                           0.95       500
+   macro avg       0.56      0.70      0.59       500
+weighted avg       0.98      0.95      0.97       500
+
+Confusion Matrix:
+[[474  19]
+ [  4   3]]

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-06",
+  "timestamp": "2026-12-06T13:50:38.126433Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "Generating synthetic dataset...\nExtracting time-series features via SQLite...\nDefining target variable and setting up preprocessing pipeline...\nClass distribution of target (will_convert_next_30d):\nwill_convert_next_30d\n0    0.986\n1    0.014\nName: proportion, dtype: float64\nSplitting data and training gradient boosting model...\n\n--- Evaluating Model Performance ---\nOptimal Decision Threshold (Max F1): 0.5259\nROC-AUC: 0.6955\nPR-AUC:  0.0336\nValidation F1-Score (at optimal threshold): 0.2069\n\nClassification Report (at optimal threshold):\n              precision    recall  f1-score   support\n\n           0       0.99      0.96      0.98       493\n           1       0.14      0.43      0.21         7\n\n    accuracy                           0.95       500\n   macro avg       0.56      0.70      0.59       500\nweighted avg       0.98      0.95      0.97       500\n\nConfusion Matrix:\n[[474  19]\n [  4   3]]\n",
+      "stderr": "/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-06/solution_attempt_1.py:247: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.\n  pr_auc = np.trapz(recalls, precisions)\n",
+      "review": {
+        "score": 0.95,
+        "pass": true,
+        "short_feedback": "Code successfully implements the complete ML pipeline adhering to all time-series and modeling requirements.",
+        "detailed_feedback": "The candidate's solution successfully fulfills all requirements: it sets up a robust synthetic dataset with appropriate cutoff dates and missing values, performs SQL-based time-series feature engineering utilizing SQLite with `julianday()` and conditional aggregation (`LEFT JOIN`), defines the binary target properly, builds a clean preprocessing pipeline with scikit-learn (`SimpleImputer`, `StandardScaler`, `OneHotEncoder`), trains an imbalanced-aware GradientBoostingClassifier using sample weights, and evaluates the model using ROC-AUC, PR-AUC, and threshold-optimized F1 score. A minor deprecation warning for `np.trapz` is noted in stderr, but the code executes cleanly and meets all professional standards.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
