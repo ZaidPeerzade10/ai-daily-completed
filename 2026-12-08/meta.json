@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-08",
+  "timestamp": "2026-12-08T15:48:27.777633Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- Step 1: Generating Synthetic Data & Setting Cutoff Date ---\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-08/solution_attempt_1.py\", line 25, in <module>\n    lead_ids = [f\"LEAD_{i:04d}\"] * N_LEADS\nNameError: name 'i' is not defined. Did you mean: 'id'?\n",
+      "review": {
+        "score": 0.0,
+        "pass": false,
+        "short_feedback": "Code crashes on a NameError during data generation.",
+        "detailed_feedback": "The script fails immediately at line 25 due to a `NameError: name 'i' is not defined` when trying to construct `lead_ids = [f\"LEAD_{i:04d}\"] * N_LEADS`. Because the code throws a runtime error right at the start, it cannot execute the machine learning pipeline, SQL feature engineering, or model evaluation steps.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "--- 1. Generating Synthetic Sales Lead Dataset ---\nGenerated 2000 leads and 9985 interactions.\n\n--- 2. Setting Global Cutoff Date and Target Construction ---\nGlobal Cutoff Date: 2023-06-01\nTarget Distribution:\nwill_convert_next_30d\n0    0.98\n1    0.02\nName: proportion, dtype: float64\n\n--- 3. Time-Series Feature Engineering via SQL ---\nEngineered dataset shape: (2000, 10)\n     lead_id       industry  ... email_opens_prev days_since_last_interaction\n0  LEAD_0000        Finance  ...                6                   14.000000\n1  LEAD_0001  Manufacturing  ...                3                   61.878439\n2  LEAD_0002         Retail  ...                1                   29.756878\n\n[3 rows x 10 columns]\n\n--- 4. Data Preparation & Imputation ---\nTraining set shape: (1500, 8), Test set shape: (500, 8)\n\n--- 5. Building Preprocessing and Model Pipeline ---\n\n--- 6. Training and Evaluating Model ---\n\nEvaluation Metrics on Test Set:\nROC-AUC: 0.6089\nPR-AUC:  0.0259\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       0.98      0.95      0.96       490\n           1       0.00      0.00      0.00        10\n\n    accuracy                           0.93       500\n   macro avg       0.49      0.47      0.48       500\nweighted avg       0.96      0.93      0.94       500\n\nConfusion Matrix:\n[[465  25]\n [ 10   0]]\n",
+      "stderr": "",
+      "review": {
+        "score": 0.85,
+        "pass": true,
+        "short_feedback": "Pipeline executes successfully and follows best practices, but suffers from extreme class imbalance performance.",
+        "detailed_feedback": "The candidate's code successfully implements the end-to-end machine learning pipeline requested: synthetic data generation with correct date logic, time-series feature engineering via SQLite, robust data preparation, scikit-learn preprocessing pipelines, and evaluation metrics appropriate for imbalanced classification (ROC-AUC, PR-AUC). The SQL syntax correctly isolates historical interactions up to the global cutoff date using a LEFT JOIN. However, the model evaluation reveals a severe issue with the minority class (class 1 has 0 recall/precision and 0 F1-score), indicating that `class_weight='balanced'` alone was insufficient for this extreme imbalance (2% positive rate) combined with weak feature signal. Despite this modeling limitation, the engineering and architectural implementation are sound.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
