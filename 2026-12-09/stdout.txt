@@ -1,0 +1,35 @@
+--- Step 1: Generating Synthetic Dataset ---
+Generated 2000 leads and 12353 interactions.
+
+--- Step 2: Time-Series Feature Engineering via SQL ---
+Engineered features shape: (2000, 11)
+
+--- Step 3: Defining Target Variable ---
+Target distribution:
+ will_convert_next_30d
+0    0.9895
+1    0.0105
+Name: proportion, dtype: float64
+
+--- Steps 4 & 5: Preprocessing, Imputation, Encoding, and Scaling ---
+
+--- Step 6: Model Training (with Class Imbalance Handling) ---
+
+--- Step 7: Comprehensive Model Evaluation ---
+ROC-AUC: 0.9697
+PR-AUC:  0.1288
+Optimal Decision Threshold (Max F1): 0.8469
+
+Classification Report (at optimal threshold):
+              precision    recall  f1-score   support
+
+           0       1.00      0.96      0.98       495
+           1       0.19      1.00      0.32         5
+
+    accuracy                           0.96       500
+   macro avg       0.60      0.98      0.65       500
+weighted avg       0.99      0.96      0.97       500
+
+Confusion Matrix:
+[[474  21]
+ [  0   5]]

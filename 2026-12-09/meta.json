@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-09",
+  "timestamp": "2026-12-09T18:16:24.424865Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- Step 1: Generating Synthetic Dataset ---\nGenerated 2000 leads and 12353 interactions.\n\n--- Step 2: Time-Series Feature Engineering via SQL ---\nEngineered features shape: (2000, 11)\n\n--- Step 3: Defining Target Variable ---\nTarget distribution:\n will_convert_next_30d\n0    0.9895\n1    0.0105\nName: proportion, dtype: float64\n\n--- Steps 4 & 5: Preprocessing, Imputation, Encoding, and Scaling ---\n\n--- Step 6: Model Training (with Class Imbalance Handling) ---\n\n--- Step 7: Comprehensive Model Evaluation ---\nROC-AUC: 0.9697\nPR-AUC:  0.1288\nOptimal Decision Threshold (Max F1): 0.8469\n\nClassification Report (at optimal threshold):\n              precision    recall  f1-score   support\n\n           0       1.00      0.96      0.98       495\n           1       0.19      1.00      0.32         5\n\n    accuracy                           0.96       500\n   macro avg       0.60      0.98      0.65       500\nweighted avg       0.99      0.96      0.97       500\n\nConfusion Matrix:\n[[474  21]\n [  0   5]]\n",
+      "stderr": "",
+      "review": {
+        "score": 0.95,
+        "pass": true,
+        "short_feedback": "Well-executed end-to-end ML pipeline with robust SQL feature engineering and proper time-series target construction.",
+        "detailed_feedback": "The candidate's code successfully implements a complete synthetic data science pipeline. The SQL time-series feature engineering uses correct date arithmetic (`julianday`), handles data imputation seamlessly within a `ColumnTransformer`, uses stratified splitting, addresses severe class imbalance via `class_weight='balanced'`, and employs threshold tuning optimized for F1-score rather than relying on a naive 0.5 cutoff. The execution output confirms zero errors and strong evaluation metrics given the extreme class imbalance (~1%). Minor note: PR-AUC is low due to the extreme sparsity of positive labels in the 30-day window, but the handling and architecture are fully sound.",
+        "needs_retry": false
+      }
+    }
+  ]
+}

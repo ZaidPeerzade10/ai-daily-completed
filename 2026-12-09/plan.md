@@ -1,0 +1,13 @@
+1. **Generate Synthetic Dataset & Define Prediction Horizon**: Construct synthetic relational tables for sales leads, company attributes, and timestamped interaction logs (e.g., emails, calls, demo requests). Establish a global prediction cutoff date, and assign actual conversion timestamps to converting leads while setting non-converters to null (`pd.NaT`).
+
+2. **Time-Series Feature Engineering via SQL**: Design and execute SQL queries utilizing conditional aggregation (`CASE WHEN`) and date arithmetic (`julianday()`) to compute rolling historical interaction metrics (e.g., email opens, demo requests over the previous 60 days) relative to the cutoff date. Ensure a `LEFT JOIN` strategy is used against the base lead table to retain all leads regardless of interaction history.
+
+3. **Define the Target Variable & Construct Base Dataset**: Derive the binary classification target (`will_convert_next_30d`) by evaluating whether a lead's actual conversion date falls strictly within the 30-day window following the global prediction cutoff date. Merge the engineered historical features, demographic attributes, and the binary target into a unified modeling dataset.
+
+4. **Data Imputation & Preprocessing**: Analyze the merged dataset for missing values in numerical and categorical features. Implement appropriate imputation strategies (e.g., median/constant filling for numerical features, category creation for missing categorical values) to handle sparse interaction logs and incomplete demographic data safely.
+
+5. **Feature Encoding & Scaling**: Apply one-hot encoding to high-cardinality and nominal categorical features while handling potential unseen categories. Standardize or normalize continuous numerical features to prepare the matrix for distance-sensitive or gradient-based machine learning algorithms.
+
+6. **Model Training & Imbalanced Data Handling**: Partition the processed dataset into stratified training and testing sets to preserve class distribution. Address the inherent class imbalance (typical of sales lead conversion) by incorporating techniques such as algorithmic class weight adjustments, threshold tuning, or appropriate resampling methods during model training.
+
+7. **Comprehensive Model Evaluation**: Evaluate the trained binary classification model on the held-out test set using metrics robust to class imbalance, including Precision-Recall AUC (PR-AUC), F1-score, and confusion matrices, rather than relying solely on accuracy. Analyze calibration curves and precision-recall trade-offs to determine the optimal decision threshold aligned with business goals.
