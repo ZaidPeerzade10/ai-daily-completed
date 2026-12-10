@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "timestamp": "2026-12-10T20:01:08.563813Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- Step 1: Generating Synthetic Data ---\n--- Step 2: Time-Series Feature Engineering via SQLite ---\n--- Step 3: Target Variable Creation & EDA ---\nGlobal Prediction Cutoff Date: 2023-06-01\nTarget Definition Window: [2023-06-01 to 2023-07-01)\nClass Distribution:\n will_convert_next_30d\n0    1945\n1      55\nName: count, dtype: int64\nConversion Rate: 0.0275\n--- Step 4 & 5: Preprocessing, Imputation, Encoding & Scaling ---\n--- Step 6: Model Training (Logistic Regression & Random Forest) ---\n--- Step 7: Model Evaluation & Threshold Tuning ---\n\nEvaluating Logistic Regression:\n  ROC-AUC: 0.8441\n  PR-AUC (AP): 0.1120\n  Optimal Decision Threshold (Max F1): 0.8032 (F1: 0.2105)\n  Classification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n           0       0.98      0.94      0.96       389\n           1       0.15      0.36      0.21        11\n\n    accuracy                           0.93       400\n   macro avg       0.56      0.65      0.59       400\nweighted avg       0.96      0.93      0.94       400\n\n\nEvaluating Random Forest:\n  ROC-AUC: 0.8293\n  PR-AUC (AP): 0.0830\n  Optimal Decision Threshold (Max F1): 0.0700 (F1: 0.1613)\n  Classification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n           0       0.98      0.88      0.93       389\n           1       0.10      0.45      0.16        11\n\n    accuracy                           0.87       400\n   macro avg       0.54      0.67      0.55       400\nweighted avg       0.96      0.87      0.91       400\n\n--- Step 8: Pipeline Ready for Production Inference ---\nSample Batch Inference Probabilities (will convert in next 30 days):\n  Lead Index 1093: Conversion Probability = 0.0600\n  Lead Index 534: Conversion Probability = 0.0000\n  Lead Index 843: Conversion Probability = 0.0200\n\nPipeline execution complete successfully!\n",
+      "stderr": "",
+      "review": {
+        "score": 1.0,
+        "pass": true,
+        "short_feedback": "The machine learning pipeline meets all requirements with a robust time-series feature engineering SQL query and proper handling of imbalanced data.",
+        "detailed_feedback": "The provided candidate code successfully executes an end-to-end machine learning pipeline for sales lead conversion prediction. It effectively covers synthetic data generation, SQLite time-series feature aggregation (using proper date windows and left joins), data imputation, one-hot encoding, feature scaling, model training using both Logistic Regression and Random Forest with class balancing, and threshold tuning optimized for PR-AUC/F1 metrics under severe class imbalance (conversion rate ~2.75%). No errors occurred during execution and all prompt hints were correctly addressed.",
+        "needs_retry": false
+      }
+    }
+  ]
+}

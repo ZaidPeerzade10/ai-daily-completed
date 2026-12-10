@@ -1,0 +1,51 @@
+--- Step 1: Generating Synthetic Data ---
+--- Step 2: Time-Series Feature Engineering via SQLite ---
+--- Step 3: Target Variable Creation & EDA ---
+Global Prediction Cutoff Date: 2023-06-01
+Target Definition Window: [2023-06-01 to 2023-07-01)
+Class Distribution:
+ will_convert_next_30d
+0    1945
+1      55
+Name: count, dtype: int64
+Conversion Rate: 0.0275
+--- Step 4 & 5: Preprocessing, Imputation, Encoding & Scaling ---
+--- Step 6: Model Training (Logistic Regression & Random Forest) ---
+--- Step 7: Model Evaluation & Threshold Tuning ---
+
+Evaluating Logistic Regression:
+  ROC-AUC: 0.8441
+  PR-AUC (AP): 0.1120
+  Optimal Decision Threshold (Max F1): 0.8032 (F1: 0.2105)
+  Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+           0       0.98      0.94      0.96       389
+           1       0.15      0.36      0.21        11
+
+    accuracy                           0.93       400
+   macro avg       0.56      0.65      0.59       400
+weighted avg       0.96      0.93      0.94       400
+
+
+Evaluating Random Forest:
+  ROC-AUC: 0.8293
+  PR-AUC (AP): 0.0830
+  Optimal Decision Threshold (Max F1): 0.0700 (F1: 0.1613)
+  Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+           0       0.98      0.88      0.93       389
+           1       0.10      0.45      0.16        11
+
+    accuracy                           0.87       400
+   macro avg       0.54      0.67      0.55       400
+weighted avg       0.96      0.87      0.91       400
+
+--- Step 8: Pipeline Ready for Production Inference ---
+Sample Batch Inference Probabilities (will convert in next 30 days):
+  Lead Index 1093: Conversion Probability = 0.0600
+  Lead Index 534: Conversion Probability = 0.0000
+  Lead Index 843: Conversion Probability = 0.0200
+
+Pipeline execution complete successfully!
