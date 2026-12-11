@@ -1,0 +1,35 @@
+=== 1. Data Generation and Schema Definition ===
+Generated 2000 leads and 15000 interactions.
+
+=== 2. Time-Series Feature Engineering via SQL ===
+SQL Feature engineering completed. Feature matrix shape: (2000, 10)
+
+=== 3. Target Labeling and EDA ===
+Target class distribution:
+will_convert_next_30d
+0    0.992
+1    0.008
+Name: proportion, dtype: float64
+
+=== 4 & 5. Preprocessing, Imputation, Encoding, and Scaling ===
+Numerical features: ['budget', 'num_email_opens_prev', 'num_email_clicks_prev', 'num_demo_requests_prev_60d', 'num_pricing_views_prev', 'num_support_calls_prev']
+Categorical features: ['company_size', 'industry', 'region']
+
+=== 6 & 7. Model Selection, Handling Imbalance, and Training ===
+
+=== 8. Model Evaluation and Threshold Tuning ===
+ROC-AUC Score: 0.1654
+PR-AUC (Average Precision) Score: 0.0059
+Optimal Decision Threshold (maximizing F1): 0.0431
+Best F1-Score at optimal threshold: 0.0168
+
+Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+           0       1.00      0.12      0.21       397
+           1       0.01      1.00      0.02         3
+
+    accuracy                           0.12       400
+   macro avg       0.50      0.56      0.11       400
+weighted avg       0.99      0.12      0.21       400
+

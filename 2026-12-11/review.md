@@ -1,0 +1,6 @@
+# Review for 2026-12-11
+
+Score: 0.45
+Pass: False
+
+The candidate code successfully implements SQLite-based time-series feature engineering, preprocessing pipelines, and threshold optimization. However, there is a critical logic error in target labeling vs. feature engineering: the class distribution shows a positive class proportion of only 0.8% (3 positive samples out of 400 in the test set). This extreme class imbalance combined with the feature time windows causes the model performance to completely collapse, resulting in a worse-than-random ROC-AUC of 0.1654. Furthermore, the synthetic conversion generation logic generates uniform random dates across the entire year (0 to 365 days), completely decoupled from the global cutoff date (Sep 1), meaning very few conversions naturally fall into the exact 30-day post-cutoff window. To fix this, the synthetic data generation for conversions should be conditioned on the cutoff date or interaction history to ensure a realistic and balanced positive rate for the specific prediction task.

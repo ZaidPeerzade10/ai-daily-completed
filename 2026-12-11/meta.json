@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-11",
+  "timestamp": "2026-12-11T21:15:58.373779Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "=== Step 1: Data Generation and Schema Definition ===\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-11/solution_attempt_1.py\", line 226, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-11/solution_attempt_1.py\", line 23, in main\n    lead_ids = [f\"LEAD_{i:04d}\"-i for i in range(1, n_leads + 1)] # Wait, string formatting:\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-11/solution_attempt_1.py\", line 23, in <listcomp>\n    lead_ids = [f\"LEAD_{i:04d}\"-i for i in range(1, n_leads + 1)] # Wait, string formatting:\nTypeError: unsupported operand type(s) for -: 'str' and 'int'\n",
+      "review": {
+        "score": 0.2,
+        "pass": false,
+        "short_feedback": "Code failed with a TypeError due to a syntax/typographical error in list comprehension.",
+        "detailed_feedback": "The candidate code crashed immediately during Step 1 with a `TypeError: unsupported operand type(s) for -: 'str' and 'int'` on line 23 because of a stray `-i` in the list comprehension (`lead_ids = [f\"LEAD_{i:04d}\"-i for i in range(1, n_leads + 1)]`). Although the rest of the pipeline design (SQL time-series features, preprocessing, evaluation) looks structurally sound and well-thought-out, the script is not executable as-is.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "--- Step 1: Generating Synthetic Data ---\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-11/solution_attempt_2.py\", line 76, in <module>\n    df_leads, df_interactions = generate_synthetic_data()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-11/solution_attempt_2.py\", line 34, in generate_synthetic_data\n    'industry': np.random.choice(industries, n_leads, p=[0.3, 0.2, 0.2, 0.15, 0.1]),\n  File \"numpy/random/mtrand.pyx\", line 994, in numpy.random.mtrand.RandomState.choice\nValueError: probabilities do not sum to 1\n",
+      "review": {
+        "score": 0.3,
+        "pass": false,
+        "short_feedback": "Code crashed due to probability sum error in numpy random choice.",
+        "detailed_feedback": "The candidate's script raised a `ValueError: probabilities do not sum to 1` during the synthetic data generation step (specifically for the `industry` feature distribution where probabilities sum to 0.3 + 0.2 + 0.2 + 0.15 + 0.1 = 0.95). As a result, the entire pipeline failed to execute. The SQL feature engineering, preprocessing pipelines, and modeling sections look well-structured conceptually, but the code is non-functional due to this data generation bug.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 3,
+      "code_file": "solution_attempt_3.py",
+      "stdout": "=== 1. Data Generation and Schema Definition ===\nGenerated 2000 leads and 15000 interactions.\n\n=== 2. Time-Series Feature Engineering via SQL ===\nSQL Feature engineering completed. Feature matrix shape: (2000, 10)\n\n=== 3. Target Labeling and EDA ===\nTarget class distribution:\nwill_convert_next_30d\n0    0.992\n1    0.008\nName: proportion, dtype: float64\n\n=== 4 & 5. Preprocessing, Imputation, Encoding, and Scaling ===\nNumerical features: ['budget', 'num_email_opens_prev', 'num_email_clicks_prev', 'num_demo_requests_prev_60d', 'num_pricing_views_prev', 'num_support_calls_prev']\nCategorical features: ['company_size', 'industry', 'region']\n\n=== 6 & 7. Model Selection, Handling Imbalance, and Training ===\n\n=== 8. Model Evaluation and Threshold Tuning ===\nROC-AUC Score: 0.1654\nPR-AUC (Average Precision) Score: 0.0059\nOptimal Decision Threshold (maximizing F1): 0.0431\nBest F1-Score at optimal threshold: 0.0168\n\nClassification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n           0       1.00      0.12      0.21       397\n           1       0.01      1.00      0.02         3\n\n    accuracy                           0.12       400\n   macro avg       0.50      0.56      0.11       400\nweighted avg       0.99      0.12      0.21       400\n\n",
+      "stderr": "",
+      "review": {
+        "score": 0.45,
+        "pass": false,
+        "short_feedback": "Pipeline runs successfully without syntax errors, but exhibits severe target leakage / alignment failure resulting in inverted model performance (ROC-AUC 0.16).",
+        "detailed_feedback": "The candidate code successfully implements SQLite-based time-series feature engineering, preprocessing pipelines, and threshold optimization. However, there is a critical logic error in target labeling vs. feature engineering: the class distribution shows a positive class proportion of only 0.8% (3 positive samples out of 400 in the test set). This extreme class imbalance combined with the feature time windows causes the model performance to completely collapse, resulting in a worse-than-random ROC-AUC of 0.1654. Furthermore, the synthetic conversion generation logic generates uniform random dates across the entire year (0 to 365 days), completely decoupled from the global cutoff date (Sep 1), meaning very few conversions naturally fall into the exact 30-day post-cutoff window. To fix this, the synthetic data generation for conversions should be conditioned on the cutoff date or interaction history to ensure a realistic and balanced positive rate for the specific prediction task.",
+        "needs_retry": true
+      }
+    }
+  ]
+}
