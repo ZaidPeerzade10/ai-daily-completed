@@ -1,0 +1,35 @@
+Generating synthetic leads and interaction logs...
+Executing SQL Feature Engineering with Cutoff Date: 2023-07-01...
+Dataset shape after SQL aggregation & cutoff filtering: (1655, 15)
+Target distribution:
+will_convert_next_30d
+0    0.954079
+1    0.045921
+Name: proportion, dtype: float64
+Numeric features (9): ['budget', 'total_interactions_prev_30d', 'total_interactions_prev_60d', 'total_interactions_prev_90d', 'demo_requests_prev_30d', 'demo_requests_prev_60d', 'pricing_views_prev_30d', 'pricing_views_prev_90d', 'support_tickets_prev_60d']
+Categorical features (2): ['country', 'company_size']
+
+--- Training and Evaluating Models ---
+Model: Logistic Regression
+  ROC-AUC: 0.7468
+  PR-AUC:  0.2101
+Model: Random Forest
+  ROC-AUC: 0.6868
+  PR-AUC:  0.2101
+
+Best Model selected based on PR-AUC: Logistic Regression
+
+Optimal Decision Threshold for F1: 0.7054
+
+Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+           0       0.98      0.92      0.95       316
+           1       0.29      0.67      0.40        15
+
+    accuracy                           0.91       331
+   macro avg       0.63      0.79      0.68       331
+weighted avg       0.95      0.91      0.93       331
+
+Final Test PR-AUC: 0.2101
+Final Test ROC-AUC: 0.7468

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-13",
+  "timestamp": "2026-12-13T19:24:32.276506Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "Generating synthetic leads and interaction logs...\nExecuting SQL Feature Engineering with Cutoff Date: 2023-07-01...\nDataset shape after SQL aggregation & cutoff filtering: (1655, 15)\nTarget distribution:\nwill_convert_next_30d\n0    0.954079\n1    0.045921\nName: proportion, dtype: float64\nNumeric features (9): ['budget', 'total_interactions_prev_30d', 'total_interactions_prev_60d', 'total_interactions_prev_90d', 'demo_requests_prev_30d', 'demo_requests_prev_60d', 'pricing_views_prev_30d', 'pricing_views_prev_90d', 'support_tickets_prev_60d']\nCategorical features (2): ['country', 'company_size']\n\n--- Training and Evaluating Models ---\nModel: Logistic Regression\n  ROC-AUC: 0.7468\n  PR-AUC:  0.2101\nModel: Random Forest\n  ROC-AUC: 0.6868\n  PR-AUC:  0.2101\n\nBest Model selected based on PR-AUC: Logistic Regression\n\nOptimal Decision Threshold for F1: 0.7054\n\nClassification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n           0       0.98      0.92      0.95       316\n           1       0.29      0.67      0.40        15\n\n    accuracy                           0.91       331\n   macro avg       0.63      0.79      0.68       331\nweighted avg       0.95      0.91      0.93       331\n\nFinal Test PR-AUC: 0.2101\nFinal Test ROC-AUC: 0.7468\n",
+      "stderr": "",
+      "review": {
+        "score": 1.0,
+        "pass": true,
+        "short_feedback": "The machine learning pipeline is robust, complete, and effectively addresses time-series feature engineering, data imputation, scaling, and handling imbalanced classification.",
+        "detailed_feedback": "The candidate's implementation is exceptionally well-structured and follows industry best practices. It correctly utilizes SQL with `julianday()` and `CASE WHEN` statements to safely construct lag features while avoiding data leakage. Data preprocessing is neatly encapsulated in scikit-learn `Pipeline` and `ColumnTransformer` objects, properly handling imputation and scaling for numeric features and encoding for categorical variables. Class imbalance is handled appropriately via `class_weight='balanced'`, and model evaluation uses ranking metrics (ROC-AUC and PR-AUC) suited for imbalanced datasets alongside business-driven threshold optimization. The execution runs without errors and produces clear, interpretable logs.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
