@@ -1,0 +1,41 @@
+=== STEP 1: Synthetic Data Generation & Cutoff Definition ===
+Total leads: 2500
+Positive conversion target rate (next 30d): 0.0296
+
+=== STEP 2: Time-Series Feature Engineering via SQL ===
+Engineered feature dataset shape: (2500, 13)
+     lead_id  country  ... total_interactions_prev_90d will_convert_next_30d
+0  LEAD_0000     None  ...                           1                     0
+1  LEAD_0001  Germany  ...                           3                     0
+2  LEAD_0002  Germany  ...                           4                     0
+
+[3 rows x 13 columns]
+
+=== STEP 3 & 4: Preprocessing Pipeline & Model Training ===
+Numerical features: ['budget', 'lead_age_days', 'total_interactions_prev_30d', 'demo_requests_prev_30d', 'email_opens_prev_30d', 'total_interactions_prev_60d', 'demo_requests_prev_60d', 'total_interactions_prev_90d']
+Categorical features: ['country', 'company_size', 'industry']
+Computed imbalance ratio (neg/pos): 32.48
+
+=== STEP 5: Model Evaluation & Performance Monitoring ===
+ROC-AUC: 0.6547
+PR-AUC:  0.0389
+Optimal Decision Threshold (by F1): 0.2015
+
+Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+           0       0.99      0.49      0.65       607
+           1       0.05      0.83      0.09        18
+
+    accuracy                           0.50       625
+   macro avg       0.52      0.66      0.37       625
+weighted avg       0.96      0.50      0.64       625
+
+
+Top 5 Most Important Features:
+                    feature  importance
+              lead_age_days    0.473716
+                     budget    0.234524
+        industry_Healthcare    0.040859
+total_interactions_prev_60d    0.037676
+       email_opens_prev_30d    0.027604
