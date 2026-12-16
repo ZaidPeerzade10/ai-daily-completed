@@ -1,23 +1,11 @@
-Here is the structured implementation plan for developing the sales lead conversion prediction pipeline:
+1. **Define the Global Prediction Cutoff and Generate Synthetic Data**: Establish the `GLOBAL_PREDICTION_CUTOFF_DATE` and generate a synthetic dataset comprising lead demographics, company attributes, historical interactions, and actual conversion dates (ensuring non-converters are marked as `pd.NaT`).
 
-1. **Synthetic Data Generation & Cutoff Definition**
-   * Generate realistic synthetic datasets for leads, company attributes, and timestamped interaction logs (e.g., emails, demo requests, website visits).
-   * Define the global prediction cutoff date to simulate a production inference scenario, ensuring that target labels are assigned by checking if a lead's actual conversion date falls strictly within 30 days following this cutoff, while properly handling non-converters as missing values.
+2. **Engineer Time-Series Features Using SQL**: Construct a SQL-based feature engineering pipeline using `LEFT JOIN` to preserve all leads, leveraging `julianday()` for date arithmetic and conditional aggregation (`CASE WHEN`) to calculate rolling-window metrics such as the number of demo requests over the previous 60 days relative to the cutoff date.
 
-2. **Time-Series Feature Engineering via SQL**
-   * Construct an in-memory SQL database or query structure to process historical interaction logs relative to the global prediction cutoff date.
-   * Implement date arithmetic using day-difference functions and conditional aggregations (`CASE WHEN`) to extract rolling window features, such as the count of demo requests or support tickets over the previous 30, 60, and 90 days.
-   * Perform a `LEFT JOIN` of these historical aggregates onto the master lead demographic table to guarantee that every lead is retained, filling missing interaction metrics with appropriate defaults (e.g., zeros).
+3. **Derive the Binary Target Variable**: Create the target label (`will_convert_next_30d`) by evaluating whether a lead's `_actual_conversion_date` falls strictly between the `GLOBAL_PREDICTION_CUTOFF_DATE` and exactly 30 days post-cutoff.
 
-3. **Data Preprocessing & Imputation Strategy**
-   * Split the dataset into feature matrices and the binary target variable, then establish a robust train/validation/test split strategy that mirrors temporal validation if applicable.
-   * Develop a systematic data imputation pipeline to handle missing values in demographic and company attributes (e.g., median/most-frequent imputation or indicator variables for missingness).
-   * Apply one-hot encoding to categorical variables and feature scaling (such as standardization or min-max scaling) to continuous numerical features.
+4. **Design the Data Preprocessing and Imputation Pipeline**: Build a robust preprocessing pipeline that handles missing values through appropriate imputation strategies for numerical and categorical features, applies one-hot encoding to high-cardinality and nominal categorical variables, and scales numerical features.
 
-4. **Model Training & Handling Class Imbalance**
-   * Select a robust binary classification algorithm (e.g., Gradient Boosting, XGBoost, or LightGBM) capable of handling tabular data with mixed feature types.
-   * Address severe class imbalance—inherent to sales conversion datasets—by applying techniques such as class weighting, threshold tuning, or resampling methods on the training set.
+5. **Train the Binary Classification Model with Imbalance Handling**: Train a supervised classification model designed for tabular data, incorporating strategies to mitigate class imbalance—such as class weight adjustments, threshold tuning, or resampling techniques—to optimize performance on the minority conversion class.
 
-5. **Model Evaluation & Performance Monitoring**
-   * Evaluate the trained model on the held-out test set using metrics appropriate for imbalanced classification, prioritizing Precision, Recall, F1-Score, and Area Under the Precision-Recall Curve (PR-AUC) over standard accuracy.
-   * Analyze feature importance and calibration curves to ensure the predicted probabilities are reliable for downstream sales prioritization and resource allocation.
+6. **Evaluate Model Performance**: Assess the trained model using evaluation metrics tailored for imbalanced binary classification, focusing on Precision, Recall, F1-Score, and Area Under the Precision-Recall Curve (PR-AUC) alongside ROC-AUC to ensure reliable generalization on unseen data.

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-16/solution_attempt_3.py", line 220, in <module>
+    main()
+  File "/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-16/solution_attempt_3.py", line 78, in main
+    leads_df, interactions_df = generate_synthetic_data()
+  File "/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-16/solution_attempt_3.py", line 21, in generate_synthetic_data
+    lead_ids = [f"LEAD_{i:05d}"-int(i==0) for i in range(1, num_leads + 1)] # Wait, let's keep it clean
+  File "/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-16/solution_attempt_3.py", line 21, in <listcomp>
+    lead_ids = [f"LEAD_{i:05d}"-int(i==0) for i in range(1, num_leads + 1)] # Wait, let's keep it clean
+TypeError: unsupported operand type(s) for -: 'str' and 'int'
