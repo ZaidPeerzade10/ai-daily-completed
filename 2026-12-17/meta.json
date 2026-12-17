@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-17",
+  "timestamp": "2026-12-17T11:11:22.894460Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "1. Generating synthetic dataset...\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-17/solution_attempt_1.py\", line 219, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-17/solution_attempt_1.py\", line 127, in main\n    leads_df, interactions_df, cutoff_date = generate_synthetic_data(num_leads=3000, seed=42)\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-17/solution_attempt_1.py\", line 52, in generate_synthetic_data\n    days_offset = np.randint(0, 365)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/numpy/__init__.py\", line 414, in __getattr__\n    raise AttributeError(\"module {!r} has no attribute \"\nAttributeError: module 'numpy' has no attribute 'randint'. Did you mean: 'gradient'?\n",
+      "review": {
+        "score": 0.4,
+        "pass": false,
+        "short_feedback": "Code fails with an AttributeError due to incorrect NumPy random API usage (np.randint instead of np.random.randint).",
+        "detailed_feedback": "The candidate's pipeline correctly covers all major requested areas (synthetic data generation, SQL time-series aggregation, data imputation, scaling, one-hot encoding, and model evaluation with class imbalance). However, it fails during execution on line 52 because `np.randint(0, 365)` is called instead of `np.random.randint(0, 365)`. This raises an AttributeError and prevents the script from completing. Once this minor API usage error is fixed, the rest of the code is well-structured.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "Step 1: Generating Synthetic Data and Setting Cutoff...\nStep 2: Time-Series Feature Engineering via SQL...\nStep 3: Target Variable Creation and Data Split...\nConversion Base Rate: 0.0070\nStep 4 & 5: Preprocessing Pipeline & Class Imbalance Handling...\nStep 6: Model Training...\nStep 7: Model Evaluation and Threshold Optimization...\n\n--- Evaluation Metrics ---\nROC AUC: 0.7773\nPR AUC:  0.0650\nOptimal Decision Threshold (Max F1): 0.2792\n\nClassification Report at Optimal Threshold:\n               precision    recall  f1-score   support\n\nNon-Converter       1.00      0.98      0.99       497\n    Converter       0.11      0.33      0.17         3\n\n     accuracy                           0.98       500\n    macro avg       0.55      0.66      0.58       500\n weighted avg       0.99      0.98      0.98       500\n\n",
+      "stderr": "",
+      "review": {
+        "score": 0.95,
+        "pass": true,
+        "short_feedback": "Well-implemented pipeline covering time-series SQL feature engineering, data imputation, scaling, and imbalanced evaluation.",
+        "detailed_feedback": "The candidate's code successfully implements all components of the requested ML pipeline. It generates valid synthetic data, performs correct time-series feature engineering via an in-memory SQLite database utilizing `LEFT JOIN` and date constraints, handles target creation accurately based on a global cutoff date, and constructs a robust scikit-learn preprocessing and modeling pipeline. Class imbalance is properly addressed using `class_weight='balanced'` and evaluated with appropriate metrics like ROC-AUC, PR-AUC, and precision-recall threshold optimization. The execution runs without errors, delivering a clean and production-grade script.",
+        "needs_retry": false
+      }
+    }
+  ]
+}

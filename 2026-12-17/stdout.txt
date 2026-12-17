@@ -1,0 +1,23 @@
+Step 1: Generating Synthetic Data and Setting Cutoff...
+Step 2: Time-Series Feature Engineering via SQL...
+Step 3: Target Variable Creation and Data Split...
+Conversion Base Rate: 0.0070
+Step 4 & 5: Preprocessing Pipeline & Class Imbalance Handling...
+Step 6: Model Training...
+Step 7: Model Evaluation and Threshold Optimization...
+
+--- Evaluation Metrics ---
+ROC AUC: 0.7773
+PR AUC:  0.0650
+Optimal Decision Threshold (Max F1): 0.2792
+
+Classification Report at Optimal Threshold:
+               precision    recall  f1-score   support
+
+Non-Converter       1.00      0.98      0.99       497
+    Converter       0.11      0.33      0.17         3
+
+     accuracy                           0.98       500
+    macro avg       0.55      0.66      0.58       500
+ weighted avg       0.99      0.98      0.98       500
+
