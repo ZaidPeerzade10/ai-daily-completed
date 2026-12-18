@@ -1,0 +1,36 @@
+=== Step 1: Generating Synthetic Dataset ===
+Generated 2000 leads and 10032 interactions.
+
+=== Step 2: Extracting Time-Series Features Using SQL ===
+Target distribution:
+will_convert_next_30d
+0    0.9515
+1    0.0485
+Name: proportion, dtype: float64
+
+=== Step 3 & 4: Preprocessing & Train-Test Split ===
+Numerical features: ['total_interactions_all_time', 'interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_pricing_views_prev_30d', 'num_email_opens_prev_14d']
+Categorical features: ['country', 'company_size', 'lead_source']
+
+=== Step 5: Model Training with Imbalance Handling ===
+
+=== Step 6: Model Evaluation and Threshold Tuning ===
+Validation ROC-AUC: 0.4499
+Validation PR-AUC:  0.0442
+Optimal Decision Threshold (maximizing F1): 0.0040
+Best F1-Score: 0.0941
+
+Confusion Matrix (at optimal threshold):
+[[ 34 442]
+ [  1  23]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.07      0.13       476
+           1       0.05      0.96      0.09        24
+
+    accuracy                           0.11       500
+   macro avg       0.51      0.51      0.11       500
+weighted avg       0.93      0.11      0.13       500
+
