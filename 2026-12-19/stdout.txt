@@ -1,0 +1,29 @@
+Global Prediction Cutoff Date: 2023-06-01
+
+Dataset Shape: (2500, 15)
+Class Distribution:
+will_convert_next_30d
+0    0.8044
+1    0.1956
+Name: proportion, dtype: float64
+
+Numerical Features (8): ['annual_revenue', 'lead_age_days', 'total_interactions_prev', 'interactions_prev_60d', 'total_demo_requests', 'demo_requests_prev_60d', 'total_pricing_visits', 'pricing_visits_prev_30d']
+Categorical Features (4): ['country', 'source', 'industry', 'company_size']
+
+Training HistGradientBoostingClassifier...
+
+--- Model Evaluation Metrics ---
+ROC-AUC: 0.4898
+PR-AUC:  0.1980
+F1-Score: 0.1910
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.80      0.80      0.80       402
+           1       0.19      0.19      0.19        98
+
+    accuracy                           0.68       500
+   macro avg       0.50      0.49      0.49       500
+weighted avg       0.68      0.68      0.68       500
+
