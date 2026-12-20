@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-20",
+  "timestamp": "2026-12-20T10:20:00.647631Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "================================================================================\nSTEP 1: Setting up Global Environment and Generating Synthetic Data\n================================================================================\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_1.py\", line 291, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_1.py\", line 25, in main\n    lead_ids = [f\"LEAD_{i:04d}\"-i for i in range(1, n_leads + 1)] # Wait, f\"LEAD_{i:04d}\"\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_1.py\", line 25, in <listcomp>\n    lead_ids = [f\"LEAD_{i:04d}\"-i for i in range(1, n_leads + 1)] # Wait, f\"LEAD_{i:04d}\"\nTypeError: unsupported operand type(s) for -: 'str' and 'int'\n",
+      "review": {
+        "score": 0.2,
+        "pass": false,
+        "short_feedback": "Runtime error due to a syntax/type bug in the list comprehension for lead_ids.",
+        "detailed_feedback": "The script fails immediately upon execution because line 25 contains a stray subtraction operation in a list comprehension (`lead_ids = [f\"LEAD_{i:04d}\"-i for i in range(1, n_leads + 1)]`), which raises a `TypeError: unsupported operand type(s) for -: 'str' and 'int'`. Even though there is a corrected line right below it, Python evaluates the list comprehension sequentially and hits the error. Once this minor bug is fixed, the rest of the pipeline design (SQL feature engineering, preprocessing, and modeling) is well-structured and follows best practices.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "================================================================================\nSTEP 1: Setting up Global Prediction Environment & Synthetic Data Generation\n================================================================================\nGlobal Prediction Cutoff Date: 2023-06-01\nGenerated 1000 leads and 5016 historical interaction records.\n\n================================================================================\nSTEP 2: Executing Time-Series Feature Engineering via SQL\n================================================================================\nSQL Feature Store shape: (1000, 10)\n     lead_id country  ... num_demo_requests_prev_60d num_calls_prev_30d\n0  LEAD_0001     USA  ...                          0                  2\n1  LEAD_0002  France  ...                          0                  0\n2  LEAD_0003  Canada  ...                          0                  0\n\n[3 rows x 10 columns]\n\n================================================================================\nSTEP 3: Formulating Binary Target & Exploratory Data Analysis\n================================================================================\nClass Distribution:\nwill_convert_next_30d\n0    833\n1    167\nName: count, dtype: int64\nPositive Class Conversion Rate: 0.1670\n\nMissing values per column before preprocessing:\nlead_id                          0\ncountry                         46\ncompany_size                    77\nlead_source                      0\n_actual_conversion_date        538\ntotal_interactions_all_time      0\nnum_interactions_prev_30d        0\nnum_interactions_prev_60d        0\nnum_demo_requests_prev_60d       0\nnum_calls_prev_30d               0\nwill_convert_next_30d            0\ndtype: int64\n\n================================================================================\nSTEPS 4 & 5: Preprocessing, Imputation, Encoding, and Scaling Pipeline\n================================================================================\nNumerical Features: ['total_interactions_all_time', 'num_interactions_prev_30d', 'num_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_calls_prev_30d']\nCategorical Features: ['country', 'company_size', 'lead_source']\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_2.py\", line 275, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_2.py\", line 190, in main\n    ('onehot', OneHeatEncoder(handle_unknown='ignore', sparse_output=False))\nNameError: name 'OneHeatEncoder' is not defined. Did you mean: 'OneHotEncoder'?\n",
+      "review": {
+        "score": 0.85,
+        "pass": false,
+        "short_feedback": "Code fails with a NameError due to a typo in OneHotEncoder import.",
+        "detailed_feedback": "The candidate code is extremely well-structured, implements all the required SQL time-series feature engineering, proper pipeline setup, class imbalance handling considerations, and threshold optimization. However, it crashes with a `NameError: name 'OneHeatEncoder' is not defined` because `OneHotEncoder` was imported correctly from `sklearn.preprocessing`, but the pipeline definition attempts to use `OneHeatEncoder` (typo: `sparse_output=False` versus `sparse=False` or standard capitalization\u2014wait, the error says `OneHeatEncoder` is not defined, which likely means it was misspelled or omitted from imports). Fixing this minor import/naming bug will make the script completely functional.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 3,
+      "code_file": "solution_attempt_3.py",
+      "stdout": "--- 1. Set Up Global Prediction Environment & Synthetic Data ---\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_3.py\", line 251, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-20/solution_attempt_3.py\", line 79, in main\n    leads_df, interactions_df = generate_synthetic_data(num_leads=3000, num_interactions=15000)\nValueError: too many values to unpack (expected 2)\n",
+      "review": {
+        "score": 0.4,
+        "pass": false,
+        "short_feedback": "Runtime error due to mismatched return values in generate_synthetic_data.",
+        "detailed_feedback": "The script fails with a `ValueError: too many values to unpack (expected 2)` because the function `generate_synthetic_data` returns 3 values (`cutoff_date, leads_df, interactions_df`), but the caller in `main()` attempts to unpack only 2 variables. Fixing this unpacking issue will allow the rest of the well-structured ML pipeline to execute properly.",
+        "needs_retry": true
+      }
+    }
+  ]
+}
