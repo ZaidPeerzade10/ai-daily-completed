@@ -1,0 +1,2 @@
+/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-21/solution_attempt_2.py:236: RuntimeWarning: invalid value encountered in divide
+  2 * (precisions * recalls) / (precisions + recalls),

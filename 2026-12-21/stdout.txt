@@ -1,0 +1,56 @@
+--- 1. Generating Synthetic Dataset ---
+Generated 2500 leads and 12000 interactions.
+
+--- 2. Time-Series Feature Engineering via SQLite ---
+
+--- 3. Target Variable Creation & EDA ---
+Target Distribution:
+will_convert_next_30d
+0    2423
+1      77
+Name: count, dtype: int64
+Conversion Rate in Next 30 Days: 0.0308
+Numerical Features: ['total_events_prev_30d', 'demo_requests_prev_30d', 'total_events_prev_60d', 'website_visits_prev_60d', 'lifetime_events_prior_to_cutoff']
+Categorical Features: ['company_size', 'industry', 'channel']
+
+--- 4. Setting up Preprocessing Pipeline ---
+
+--- 5. Train-Validation Split ---
+Training set shape: (1875, 8), Validation set shape: (625, 8)
+Training target distribution:
+will_convert_next_30d
+0    0.969067
+1    0.030933
+Name: proportion, dtype: float64
+
+--- 6. Model Training (Random Forest with class_weight) ---
+Model training complete.
+
+--- 7. Model Evaluation and Threshold Optimization ---
+Validation ROC-AUC: 0.3702
+Classification Report (Threshold = 0.5):
+              precision    recall  f1-score   support
+
+           0       0.97      0.93      0.95       606
+           1       0.02      0.05      0.03        19
+
+    accuracy                           0.90       625
+   macro avg       0.50      0.49      0.49       625
+weighted avg       0.94      0.90      0.92       625
+
+Optimal Decision Threshold (Max F1): 0.2436 with F1: 0.0620
+
+Confusion Matrix (Optimized Threshold @ 0.2436):
+[[156 450]
+ [  4  15]]
+
+Classification Report (Optimized Threshold):
+              precision    recall  f1-score   support
+
+           0       0.97      0.26      0.41       606
+           1       0.03      0.79      0.06        19
+
+    accuracy                           0.27       625
+   macro avg       0.50      0.52      0.23       625
+weighted avg       0.95      0.27      0.40       625
+
