@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-22",
+  "timestamp": "2026-12-22T11:58:27.473536Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- 1. Setup and Database Initialization ---\nIngested 2500 leads and 12517 interactions into SQLite.\n\n--- 2. Time-Series Feature Engineering via SQL ---\nGlobal Prediction Cutoff Date: 2023-06-01\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2664, in execute\n    cur.execute(sql, *args)\nsqlite3.OperationalError: no such column: i.interaction_id\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-22/solution_attempt_1.py\", line 236, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-22/solution_attempt_1.py\", line 135, in main\n    processed_df = pd.read_sql(query, conn)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 708, in read_sql\n    return pandas_sql.read_query(\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2728, in read_query\n    cursor = self.execute(sql, params)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2676, in execute\n    raise ex from exc\npandas.errors.DatabaseError: Execution failed on sql '\n    SELECT \n        l.lead_id,\n        l.country,\n        l.company_size,\n        l.industry,\n        l._actual_conversion_date,\n        -- Demographic / Account age features\n        CAST(julianday('2023-06-01') - julianday(l.created_date) AS REAL) AS account_age_days,\n        \n        -- Historical interactions aggregated up to cutoff date\n        SUM(CASE \n            WHEN i.interaction_type = 'demo_request' \n                 AND julianday('2023-06-01') - julianday(i.interaction_date) <= 60 \n                 AND julianday(i.interaction_date) <= julianday('2023-06-01')\n            THEN 1 ELSE 0 END) AS num_demo_requests_prev_60d,\n            \n        SUM(CASE \n            WHEN i.interaction_type = 'demo_request' \n                 AND julianday('2023-06-01') - julianday(i.interaction_date) <= 30 \n                 AND julianday(i.interaction_date) <= julianday('2023-06-01')\n            THEN 1 ELSE 0 END) AS num_demo_requests_prev_30d,\n\n        SUM(CASE \n            WHEN i.interaction_type = 'email_open' \n                 AND julianday('2023-06-01') - julianday(i.interaction_date) <= 30 \n                 AND julianday(i.interaction_date) <= julianday('2023-06-01')\n            THEN 1 ELSE 0 END) AS num_email_opens_prev_30d,\n\n        SUM(CASE \n            WHEN i.interaction_type = 'support_ticket' \n                 AND julianday('2023-06-01') - julianday(i.interaction_date) <= 30 \n                 AND julianday(i.interaction_date) <= julianday('2023-06-01')\n            THEN 1 ELSE 0 END) AS num_support_tickets_prev_30d,\n\n        COUNT(i.interaction_id) AS total_interactions_all_time\n\n    FROM leads l\n    LEFT JOIN interactions i ON l.lead_id = i.lead_id\n    WHERE julianday(l.created_date) <= julianday('2023-06-01')\n    GROUP BY l.lead_id\n    ': no such column: i.interaction_id\n",
+      "review": {
+        "score": 0.5,
+        "pass": false,
+        "short_feedback": "Runtime error due to a non-existent column referenced in the SQL aggregation query.",
+        "detailed_feedback": "The candidate code failed during execution with a sqlite3.OperationalError: 'no such column: i.interaction_id'. In the synthetic data generation step, the interactions table was created without an explicit 'interaction_id' column (only containing lead_id, interaction_type, and interaction_date). Consequently, referencing `COUNT(i.interaction_id)` in the SQL query caused the pipeline to crash before reaching model training or evaluation. Fixing the schema creation or using `COUNT(i.interaction_type)` or `COUNT(*)` would resolve the issue.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "--- 1. Setup and Database Initialization ---\nGlobal Prediction Cutoff Date: 2023-07-01\n\n--- 2. Time-Series Feature Engineering via SQL ---\nExtracted dataset shape: (1352, 14)\n\n--- 3. Target Variable Generation and Train-Test Splitting ---\nTarget Class Distribution:\nwill_convert_next_30d\n0    0.968935\n1    0.031065\nName: proportion, dtype: float64\nTraining set shape: (1014, 11), Testing set shape: (338, 11)\n\n--- 4. Data Imputation and Preprocessing Strategy ---\nNumeric features (7): ['estimated_budget', 'lead_age_days', 'total_interactions_prev_30d', 'total_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d', 'num_support_tickets_prev_60d']\nCategorical features (4): ['country', 'lead_source', 'company_size', 'industry']\n\n--- 5. Model Training with Imbalanced Data Handling ---\nModel training completed successfully.\n\n--- 6. Model Evaluation and Threshold Tuning ---\nROC-AUC Score: 0.7628\nPR-AUC (Average Precision) Score: 0.0761\nOptimal Decision Threshold (maximizing F1): 0.3249\nBest F1-Score at optimal threshold: 0.1765\n\nClassification Report at Optimal Threshold:\n              precision    recall  f1-score   support\n\n Not Convert       0.99      0.84      0.91       328\n     Convert       0.10      0.60      0.18        10\n\n    accuracy                           0.83       338\n   macro avg       0.54      0.72      0.54       338\nweighted avg       0.96      0.83      0.89       338\n\n",
+      "stderr": "",
+      "review": {
+        "score": 1.0,
+        "pass": true,
+        "short_feedback": "The machine learning pipeline is robust, well-structured, and correctly fulfills all stated requirements.",
+        "detailed_feedback": "The candidate code successfully implements all aspects of the requested task. It handles synthetic data generation appropriately, performs proper time-series feature engineering via SQL utilizing the correct date filters and conditional aggregation, addresses missing values and categorical encoding inside scikit-learn pipelines, handles class imbalance via model weighting, and implements rigorous evaluation metrics with threshold tuning tailored for imbalanced classification. The code runs without errors and follows best practices for ML pipelines.",
+        "needs_retry": false
+      }
+    }
+  ]
+}

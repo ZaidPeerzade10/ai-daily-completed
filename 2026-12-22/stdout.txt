@@ -1,0 +1,37 @@
+--- 1. Setup and Database Initialization ---
+Global Prediction Cutoff Date: 2023-07-01
+
+--- 2. Time-Series Feature Engineering via SQL ---
+Extracted dataset shape: (1352, 14)
+
+--- 3. Target Variable Generation and Train-Test Splitting ---
+Target Class Distribution:
+will_convert_next_30d
+0    0.968935
+1    0.031065
+Name: proportion, dtype: float64
+Training set shape: (1014, 11), Testing set shape: (338, 11)
+
+--- 4. Data Imputation and Preprocessing Strategy ---
+Numeric features (7): ['estimated_budget', 'lead_age_days', 'total_interactions_prev_30d', 'total_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d', 'num_support_tickets_prev_60d']
+Categorical features (4): ['country', 'lead_source', 'company_size', 'industry']
+
+--- 5. Model Training with Imbalanced Data Handling ---
+Model training completed successfully.
+
+--- 6. Model Evaluation and Threshold Tuning ---
+ROC-AUC Score: 0.7628
+PR-AUC (Average Precision) Score: 0.0761
+Optimal Decision Threshold (maximizing F1): 0.3249
+Best F1-Score at optimal threshold: 0.1765
+
+Classification Report at Optimal Threshold:
+              precision    recall  f1-score   support
+
+ Not Convert       0.99      0.84      0.91       328
+     Convert       0.10      0.60      0.18        10
+
+    accuracy                           0.83       338
+   macro avg       0.54      0.72      0.54       338
+weighted avg       0.96      0.83      0.89       338
+
