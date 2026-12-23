@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-23",
+  "timestamp": "2026-12-23T11:44:59.147993Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- 1. Generating Synthetic Relational Datasets ---\nGenerated 2000 leads and 10035 interaction records.\n\n--- 2. Executing Time-Series Feature Engineering via SQL ---\n\n--- 3. Constructing Binary Target Variable ---\nClass distribution of target variable:\nwill_convert_next_30d\n0    0.945\n1    0.055\nName: proportion, dtype: float64\n\n--- 4. Train-Test Splitting ---\nTraining set shape: (1500, 8), Test set shape: (500, 8)\n\n--- 5. Setting up Preprocessing Pipeline ---\n\n--- 6. Training Imbalance-Aware Classification Model ---\n\n--- 7. Model Evaluation ---\n\nConfusion Matrix:\n[[238 235]\n [ 11  16]]\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       0.96      0.50      0.66       473\n           1       0.06      0.59      0.12        27\n\n    accuracy                           0.51       500\n   macro avg       0.51      0.55      0.39       500\nweighted avg       0.91      0.51      0.63       500\n\nROC-AUC Score: 0.5413\nPR-AUC Score: 0.0591\n",
+      "stderr": "",
+      "review": {
+        "score": 0.95,
+        "pass": true,
+        "short_feedback": "Complete ML pipeline for time-series lead conversion successfully implemented with SQL, sklearn, and imbalanced metrics.",
+        "detailed_feedback": "The candidate code successfully fulfills all requirements: it generates relational synthetic data, executes appropriate time-series feature engineering via SQL with correct temporal cutoffs, handles missing values, scales numerical features, one-hot encodes categoricals using Scikit-Learn pipelines, and evaluates the model using imbalance-aware metrics (ROC-AUC, PR-AUC). The script executes cleanly without errors. Minor note: the performance metrics reflect the challenging synthetic data distribution, but the architectural implementation of the pipeline is robust and adheres to best practices.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
