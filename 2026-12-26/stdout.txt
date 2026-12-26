@@ -1,0 +1,26 @@
+Step 1: Generating synthetic data...
+Step 2: Performing time-series feature engineering via SQLite...
+Step 3: Defining binary target (conversion within 30 days of cutoff)...
+Target distribution:
+will_convert_next_30d
+0    0.984
+1    0.016
+Name: proportion, dtype: float64
+Step 4 & 5: Setting up preprocessing pipelines...
+Step 6: Splitting dataset into train and test sets...
+Step 7: Training model and evaluating performance...
+
+--- Model Evaluation Results ---
+ROC-AUC: 0.5385
+PR-AUC:  0.0189
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.56      0.72       394
+           1       0.02      0.67      0.04         6
+
+    accuracy                           0.56       400
+   macro avg       0.51      0.61      0.38       400
+weighted avg       0.98      0.56      0.71       400
+

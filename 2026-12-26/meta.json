@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-26",
+  "timestamp": "2026-12-26T11:13:22.441078Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "Step 1: Generating synthetic data...\nStep 2: Performing time-series feature engineering via SQLite...\nStep 3: Defining binary target (conversion within 30 days of cutoff)...\nTarget distribution:\nwill_convert_next_30d\n0    0.984\n1    0.016\nName: proportion, dtype: float64\nStep 4 & 5: Setting up preprocessing pipelines...\nStep 6: Splitting dataset into train and test sets...\nStep 7: Training model and evaluating performance...\n\n--- Model Evaluation Results ---\nROC-AUC: 0.5385\nPR-AUC:  0.0189\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       0.99      0.56      0.72       394\n           1       0.02      0.67      0.04         6\n\n    accuracy                           0.56       400\n   macro avg       0.51      0.61      0.38       400\nweighted avg       0.98      0.56      0.71       400\n\n",
+      "stderr": "",
+      "review": {
+        "score": 0.85,
+        "pass": true,
+        "short_feedback": "Pipeline executes successfully with strong feature engineering and preprocessing, but suffers from extreme target class sparsity.",
+        "detailed_feedback": "The candidate code successfully fulfills the core requirements: synthetic data generation, time-series SQL feature aggregation using correct temporal constraints, target variable labeling, missing value handling, scikit-learn preprocessing pipelines, and evaluation metrics suited for imbalanced data. However, the positive class support in the test set is extremely sparse (only 6 positive samples out of 400), leading to unstable evaluation metrics (ROC-AUC 0.5385, PR-AUC 0.0189). Adjusting the conversion probability generation parameters to yield a more realistic positive rate (e.g., 5-10%) would make the classifier's performance more stable and meaningful.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
