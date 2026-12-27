@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27",
+  "timestamp": "2026-12-27T11:22:28.128278Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "Generated 2000 leads and 8000 interactions.\nGlobal Prediction Cutoff Date: 2023-10-01\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2664, in execute\n    cur.execute(sql, *args)\nsqlite3.OperationalError: no such column: i_agg.total_interactions\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-27/solution_attempt_1.py\", line 113, in <module>\n    features_df = pd.read_sql(sql_query, conn)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 708, in read_sql\n    return pandas_sql.read_query(\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2728, in read_query\n    cursor = self.execute(sql, params)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2676, in execute\n    raise ex from exc\npandas.errors.DatabaseError: Execution failed on sql '\nSELECT \n    l.lead_id,\n    l.country,\n    l.company_size,\n    l.lead_source,\n    -- Total interactions prior to cutoff\n    COALESCE(i_agg.total_interactions, 0) AS total_interactions_prev,\n    -- Demo requests in the previous 60 days\n    COALESCE(i_agg.demo_requests_prev_60d, 0) AS demo_requests_prev_60d,\n    -- Pricing views prior to cutoff\n    COALESCE(i_agg.pricing_views_prev, 0) AS pricing_views_prev\nFROM leads l\nLEFT JOIN (\n    SELECT \n        lead_id,\n        COUNT(*) AS total_interactions_prev,\n        SUM(CASE WHEN event_type = 'demo_request' AND julianday('2023-10-01') - julianday(timestamp) <= 60 THEN 1 ELSE 0 END) AS demo_requests_prev_60d,\n        SUM(CASE WHEN event_type = 'pricing_view' THEN 1 ELSE 0 END) AS pricing_views_prev\n    FROM interactions\n    WHERE timestamp < '2023-10-01'\n    GROUP BY lead_id\n) i_agg ON l.lead_id = i_agg.lead_id\n': no such column: i_agg.total_interactions\n",
+      "review": {
+        "score": 0.4,
+        "pass": false,
+        "short_feedback": "Runtime error in SQL aggregation due to a column name mismatch.",
+        "detailed_feedback": "The candidate code failed during execution with a `DatabaseError` (`sqlite3.OperationalError: no such column: i_agg.total_interactions`). In the subquery, the column was aliased as `total_interactions_prev`, but in the outer SELECT statement, it was referenced as `i_agg.total_interactions`. Fixing this column alias reference will resolve the crash. Otherwise, the structure of the pipeline, data generation, and machine learning components followed best practices.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "1. Generating Synthetic Relational Data...\nGlobal Prediction Cutoff Date: 2023-10-01\n\n2. Engineering Time-Series Features via SQL...\n\n3. Deriving Binary Target Variable...\nTarget Distribution:\nwill_convert_next_30d\n0    0.996667\n1    0.003333\nName: proportion, dtype: float64\n\n4. Designing Data Preprocessing Pipeline...\n\n5. Splitting Data and Handling Class Imbalance...\nTrain shape: (900, 7), Validation shape: (300, 7), Test shape: (300, 7)\nTrain positive class proportion: 0.0033\n\n6. Training and Tuning Baseline Classification Models...\n\n7. Evaluating Model Performance on Imbalanced Metrics...\n\n--- Validation Set Evaluation ---\nROC-AUC: 0.2910\nPR-AUC (Precision-Recall AUC): 0.0033\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00       299\n           1       0.00      0.00      0.00         1\n\n    accuracy                           1.00       300\n   macro avg       0.50      0.50      0.50       300\nweighted avg       0.99      1.00      1.00       300\n\nConfusion Matrix:\n[[299   0]\n [  1   0]]\n\n--- Test Set Evaluation ---\nROC-AUC: 0.9231\nPR-AUC (Precision-Recall AUC): 0.0417\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00       299\n           1       0.00      0.00      0.00         1\n\n    accuracy                           1.00       300\n   macro avg       0.50      0.50      0.50       300\nweighted avg       0.99      1.00      1.00       300\n\nConfusion Matrix:\n[[299   0]\n [  1   0]]\n\nPipeline execution complete.\n",
+      "stderr": "",
+      "review": {
+        "score": 0.85,
+        "pass": true,
+        "short_feedback": "Pipeline runs successfully and covers all functional requirements, but suffers from severe class imbalance and data leakage/rarity issues.",
+        "detailed_feedback": "The candidate code successfully implements a full end-to-end MLOps pipeline including synthetic data generation, SQL-based time-series feature engineering, target construction, preprocessing pipelines, and evaluation metrics suited for imbalanced data. However, there are notable data science issues: 1) The positive class is extremely sparse (only ~0.3%, or 5 positive samples out of 1500), which leads to a degenerate training scenario where validation/test splits contain only 1 positive sample, causing erratic evaluation metrics (e.g., Validation ROC-AUC of 0.29 vs Test ROC-AUC of 0.92). 2) The target derivation uses actual conversion dates that span beyond the cutoff date without proper leakage checks during feature aggregation (though SQL filtering helps). Overall, the code executes cleanly without runtime errors and demonstrates proper structural usage of Pandas, SQLite, and Scikit-Learn pipelines.",
+        "needs_retry": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+1. Generating Synthetic Relational Data...
+Global Prediction Cutoff Date: 2023-10-01
+
+2. Engineering Time-Series Features via SQL...
+
+3. Deriving Binary Target Variable...
+Target Distribution:
+will_convert_next_30d
+0    0.996667
+1    0.003333
+Name: proportion, dtype: float64
+
+4. Designing Data Preprocessing Pipeline...
+
+5. Splitting Data and Handling Class Imbalance...
+Train shape: (900, 7), Validation shape: (300, 7), Test shape: (300, 7)
+Train positive class proportion: 0.0033
+
+6. Training and Tuning Baseline Classification Models...
+
+7. Evaluating Model Performance on Imbalanced Metrics...
+
+--- Validation Set Evaluation ---
+ROC-AUC: 0.2910
+PR-AUC (Precision-Recall AUC): 0.0033
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00       299
+           1       0.00      0.00      0.00         1
+
+    accuracy                           1.00       300
+   macro avg       0.50      0.50      0.50       300
+weighted avg       0.99      1.00      1.00       300
+
+Confusion Matrix:
+[[299   0]
+ [  1   0]]
+
+--- Test Set Evaluation ---
+ROC-AUC: 0.9231
+PR-AUC (Precision-Recall AUC): 0.0417
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00       299
+           1       0.00      0.00      0.00         1
+
+    accuracy                           1.00       300
+   macro avg       0.50      0.50      0.50       300
+weighted avg       0.99      1.00      1.00       300
+
+Confusion Matrix:
+[[299   0]
+ [  1   0]]
+
+Pipeline execution complete.
