@@ -1,0 +1,50 @@
+--- 1. Generating Synthetic Data ---
+Global Prediction Cutoff Date: 2023-07-01
+Target Distribution:
+will_convert_next_30d
+0    1931
+1      69
+Name: count, dtype: int64
+
+--- 2. Time-Series Feature Engineering via SQL ---
+Engineered features shape: (2000, 11)
+     lead_id company_size  ... calls_prev_30d  will_convert_next_30d
+0  LEAD_0000      Startup  ...              0                      0
+1  LEAD_0001      Startup  ...              0                      0
+2  LEAD_0002   Enterprise  ...              0                      0
+
+[3 rows x 11 columns]
+
+--- 3, 4, 5. Preprocessing, Encoding, and Train/Test Splitting ---
+
+--- 6. Model Training ---
+
+--- 7. Model Evaluation & Threshold Optimization ---
+[Logistic Regression] ROC-AUC: 0.5868 | Best F1-Threshold: 0.3697 | Best F1: 0.1008
+              precision    recall  f1-score   support
+
+           0       0.99      0.40      0.57       386
+           1       0.05      0.93      0.10        14
+
+    accuracy                           0.42       400
+   macro avg       0.52      0.67      0.34       400
+weighted avg       0.96      0.42      0.56       400
+
+[Random Forest] ROC-AUC: 0.5943 | Best F1-Threshold: 0.4100 | Best F1: 0.1250
+              precision    recall  f1-score   support
+
+           0       0.97      1.00      0.98       386
+           1       0.50      0.07      0.12        14
+
+    accuracy                           0.96       400
+   macro avg       0.73      0.53      0.55       400
+weighted avg       0.95      0.96      0.95       400
+
+
+--- 8. Pipeline Serialization & Monitoring Setup ---
+Pipeline successfully serialized. Size of artifact: 3708 bytes.
+
+[Monitoring] Checking feature distribution drift on test set vs train set...
+Train vs Test Mean Budget Difference: 15.73 (Drift Check Passed)
+
+Pipeline execution complete.

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-28",
+  "timestamp": "2026-12-28T13:35:45.048283Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- 1. Generating Synthetic Data ---\nGlobal Prediction Cutoff Date: 2023-07-01\nTarget Distribution:\nwill_convert_next_30d\n0    1931\n1      69\nName: count, dtype: int64\n\n--- 2. Time-Series Feature Engineering via SQL ---\nEngineered features shape: (2000, 11)\n     lead_id company_size  ... calls_prev_30d  will_convert_next_30d\n0  LEAD_0000      Startup  ...              0                      0\n1  LEAD_0001      Startup  ...              0                      0\n2  LEAD_0002   Enterprise  ...              0                      0\n\n[3 rows x 11 columns]\n\n--- 3, 4, 5. Preprocessing, Encoding, and Train/Test Splitting ---\n\n--- 6. Model Training ---\n\n--- 7. Model Evaluation & Threshold Optimization ---\n[Logistic Regression] ROC-AUC: 0.5868 | Best F1-Threshold: 0.3697 | Best F1: 0.1008\n              precision    recall  f1-score   support\n\n           0       0.99      0.40      0.57       386\n           1       0.05      0.93      0.10        14\n\n    accuracy                           0.42       400\n   macro avg       0.52      0.67      0.34       400\nweighted avg       0.96      0.42      0.56       400\n\n[Random Forest] ROC-AUC: 0.5943 | Best F1-Threshold: 0.4100 | Best F1: 0.1250\n              precision    recall  f1-score   support\n\n           0       0.97      1.00      0.98       386\n           1       0.50      0.07      0.12        14\n\n    accuracy                           0.96       400\n   macro avg       0.73      0.53      0.55       400\nweighted avg       0.95      0.96      0.95       400\n\n\n--- 8. Pipeline Serialization & Monitoring Setup ---\nPipeline successfully serialized. Size of artifact: 3708 bytes.\n\n[Monitoring] Checking feature distribution drift on test set vs train set...\nTrain vs Test Mean Budget Difference: 15.73 (Drift Check Passed)\n\nPipeline execution complete.\n",
+      "stderr": "",
+      "review": {
+        "score": 1.0,
+        "pass": true,
+        "short_feedback": "Complete, well-structured machine learning pipeline covering all task requirements flawlessly.",
+        "detailed_feedback": "The candidate code successfully implements all aspects of the required machine learning pipeline: synthetic data generation, time-series feature engineering via SQLite with proper cutoff logic, handling missing data with scikit-learn imputers, categorical encoding, scaling, model training with class imbalance mitigation (Logistic Regression and Random Forest), and evaluation using ROC-AUC and precision-recall threshold optimization. Furthermore, the code includes pipeline serialization and a basic data drift check, fully satisfying the prompt guidelines without any runtime errors.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
