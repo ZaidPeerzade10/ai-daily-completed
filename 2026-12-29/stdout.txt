@@ -1,0 +1,32 @@
+--- 1. Generating Synthetic Sales Lead Data ---
+Generated 2000 leads and 10000 interactions.
+Global Prediction Cutoff Date: 2023-06-01
+
+--- 2. Engineering Time-Series Features via SQL ---
+Extracted features shape: (2000, 11)
+
+--- 3. Deriving the Binary Target Variable ---
+Target distribution:
+will_convert_next_30d
+0    0.997
+1    0.003
+Name: proportion, dtype: float64
+Numeric features (6): ['days_since_last_interaction', 'total_interactions_prev', 'num_interactions_prev_60d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d', 'total_website_visits']
+Categorical features (3): ['country', 'company_size', 'industry']
+
+--- 4. Designing Preprocessing and Imputation Pipeline ---
+
+--- 5. Training and Evaluating the Classification Model ---
+
+Validation PR-AUC: 0.0015
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00       399
+           1       0.00      0.00      0.00         1
+
+    accuracy                           0.99       400
+   macro avg       0.50      0.50      0.50       400
+weighted avg       0.99      0.99      0.99       400
+
