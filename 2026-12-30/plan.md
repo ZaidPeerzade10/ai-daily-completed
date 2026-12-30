@@ -1,0 +1,13 @@
+1. **Generate Synthetic Dataset & Define Prediction Horizon**: Set up a synthetic data generation script for lead demographics, company attributes, and timestamped interaction logs. Establish a global prediction cutoff date, define the binary target variable indicating whether a lead converted within 30 days following the cutoff date, and properly handle non-converters using null datetime values.
+
+2. **Time-Series Feature Engineering via SQL**: Construct SQL queries using window functions and conditional aggregations (`CASE WHEN`) alongside date arithmetic (such as `julianday()`) to extract historical interaction features up to the cutoff date. Ensure all leads are preserved using `LEFT JOIN` operations against historical logs to compute metrics like rolling counts of demo requests, support tickets, and email opens over preceding windows (e.g., 30, 60 days).
+
+3. **Data Preprocessing & Imputation Strategy**: Ingest the engineered dataset into a Python environment, inspect feature distributions, and design a robust missing-value imputation strategy tailored to both numerical and categorical attributes (e.g., median/mean imputation for numerical features and placeholder categories for missing categorical values).
+
+4. **Categorical Encoding & Numerical Scaling**: Apply one-hot encoding to categorical features while handling high-cardinality columns and unseen categories safely, and scale numerical features using appropriate scalers to normalize distributions for downstream machine learning algorithms.
+
+5. **Train-Test Split & Class Imbalance Mitigation**: Split the processed dataset into training and testing sets using stratified sampling to preserve the class distribution, and evaluate strategies for handling the severe class imbalance inherent in sales conversion data (such as SMOTE, class weight adjustments, or threshold tuning).
+
+6. **Model Training & Hyperparameter Tuning**: Train a set of baseline and advanced binary classification models (such as Logistic Regression, Random Forest, and Gradient Boosting algorithms like XGBoost or LightGBM) using cross-validation on the training set, optimizing hyperparameters with a focus on metrics suited for imbalanced data.
+
+7. **Model Evaluation & Threshold Optimization**: Evaluate the final models on the unseen test set using metrics beyond simple accuracy—specifically Precision, Recall, F1-Score, and Area Under the Precision-Recall Curve (PR-AUC)—and optimize the decision threshold based on business costs associated with false positives and false negatives.

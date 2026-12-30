@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-30",
+  "timestamp": "2026-12-30T12:09:00.463687Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- 1. Generating Synthetic Dataset & Setting Prediction Horizon ---\nGlobal Prediction Cutoff Date: 2023-10-01\nTarget Distribution:\nwill_convert_next_30d\n0    0.979517\n1    0.020483\nName: proportion, dtype: float64\n\n--- 2. Time-Series Feature Engineering via SQL ---\nEngineered dataset shape: (2734, 11)\nMissing values per column:\n lead_id                          0\ncountry                          0\ncompany_size                     0\nacquisition_channel              0\nwill_convert_next_30d            0\nlead_age_days                    0\ntotal_interactions_all_time      0\nemail_opens_prev_30d           144\ndemo_requests_prev_60d           0\npricing_views_prev_30d           0\nsupport_tickets_prev_90d         0\ndtype: int64\n\n--- 3. & 4. Data Preprocessing, Imputation, Encoding & Scaling ---\nNumerical features: ['lead_age_days', 'total_interactions_all_time', 'email_opens_prev_30d', 'demo_requests_prev_60d', 'pricing_views_prev_30d', 'support_tickets_prev_90d']\nCategorical features: ['country', 'company_size', 'acquisition_channel']\n\n--- 5. Train-Test Split & Class Imbalance Mitigation ---\nTraining set shape: (2050, 9), Positive class proportion: 0.0205\nTest set shape: (684, 9), Positive class proportion: 0.0205\n\n--- 6. Model Training ---\nTraining Logistic Regression...\nTraining Random Forest...\n\n--- 7. Model Evaluation & Threshold Optimization ---\n\nEvaluating Logistic Regression:\n  ROC-AUC: 0.7764\n  PR-AUC : 0.0810\n  Optimal Threshold: 0.9396\n  Precision (at optimal threshold): 0.2000\n  Recall    (at optimal threshold): 0.1429\n  F1-Score  (at optimal threshold): 0.1667\n\nEvaluating Random Forest:\n  ROC-AUC: 0.7989\n  PR-AUC : 0.1124\n  Optimal Threshold: 0.6077\n  Precision (at optimal threshold): 0.1228\n  Recall    (at optimal threshold): 0.5000\n  F1-Score  (at optimal threshold): 0.1972\n\nPipeline execution completed successfully.\n",
+      "stderr": "",
+      "review": {
+        "score": 1.0,
+        "pass": true,
+        "short_feedback": "The candidate's ML pipeline successfully fulfills all time-series feature engineering, data preprocessing, and model evaluation requirements.",
+        "detailed_feedback": "The candidate has provided a well-structured and complete Python script that addresses every facet of the prompt. Key strengths include: \n1. Proper generation and temporal filtering of synthetic leads and interaction logs.\n2. Accurate time-series feature engineering using SQLite with conditional aggregation (`CASE WHEN`), `julianday()`, and safe `LEFT JOIN` operations.\n3. Robust data imputation, scaling, and one-hot encoding integrated inside scikit-learn `Pipeline` and `ColumnTransformer` objects to prevent data leakage.\n4. Thoughtful handling of extreme class imbalance (approx. 2% positive class) via `class_weight='balanced'` and threshold tuning using Precision-Recall curves.\n5. Flawless execution with zero runtime errors and informative terminal outputs.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
