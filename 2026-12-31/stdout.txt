@@ -1,0 +1,40 @@
+=== Step 1 & 2: Generating Synthetic Relational Dataset ===
+Generated 2500 leads and 15000 interactions.
+
+=== Step 3: Engineering Time-Series Features via SQL ===
+Extracted features for 2500 leads eligible as of cutoff 2023-06-01.
+
+=== Step 4: Constructing the Binary Target Variable ===
+Target Distribution:
+will_convert_next_30d
+0    2398
+1     102
+Name: count, dtype: int64
+Conversion Rate: 0.0408
+
+=== Step 5 & 6: Data Imputation, Preprocessing & Transformation ===
+Numerical features: ['num_demo_requests_prev_30d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d', 'num_website_visits_prev_30d', 'num_support_tickets_prev_30d', 'total_historical_interactions']
+Categorical features: ['country', 'company_size', 'industry']
+
+=== Step 7: Training the Binary Classification Model ===
+
+=== Step 8: Evaluating Model Performance ===
+Validation PR-AUC: 0.0383
+Optimal Decision Threshold (by F1): 0.2063
+
+Classification Report at Optimal Threshold:
+               precision    recall  f1-score   support
+
+Non-Converter       0.98      0.33      0.50       600
+    Converter       0.05      0.80      0.09        25
+
+     accuracy                           0.35       625
+    macro avg       0.51      0.57      0.29       625
+ weighted avg       0.94      0.35      0.48       625
+
+Confusion Matrix:
+[[199 401]
+ [  5  20]]
+
+Precision @ Top 50 Leads: 0.0200
+Pipeline execution completed successfully.

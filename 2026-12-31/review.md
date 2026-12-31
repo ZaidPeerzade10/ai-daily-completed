@@ -1,0 +1,6 @@
+# Review for 2026-12-31
+
+Score: 0.45
+Pass: False
+
+The candidate code successfully implements synthetic data generation, SQLite time-series feature engineering, preprocessing pipelines, and evaluation metrics. However, there is a major logical flaw in the SQL query: `LEFT JOIN interactions i ON l.lead_id = i.lead_id WHERE i.timestamp <= '{cutoff_str}'`. Because of the `WHERE` clause filtering on the joined table (`i.timestamp`), this effectively turns the `LEFT JOIN` into an `INNER JOIN`, discarding all leads that have zero historical interactions before the cutoff date. This drastically skews the target distribution in the extracted features (leaving only 102 converters out of 2,500 leads, creating an extreme and unrepresentative distribution) and breaks the model's ability to learn meaningful patterns, resulting in a poor validation PR-AUC of 0.0383 and a useless classifier. To fix this, historical interaction filters must be applied inside the aggregation logic or the conditional sums before joining, rather than filtering out base leads in a global `WHERE` clause.

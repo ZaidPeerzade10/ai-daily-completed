@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-31",
+  "timestamp": "2026-12-31T12:38:13.748996Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "1. Generating Synthetic Dataset...\nGlobal Prediction Cutoff Date: 2023-06-01\nTotal Leads: 2500\nTotal Interactions: 12583\n\n2. Setting up SQLite database for Time-Series Feature Engineering...\n3. Executing SQL Feature Engineering Pipeline...\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2664, in execute\n    cur.execute(sql, *args)\nsqlite3.OperationalError: no such column: i.interaction_id\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-31/solution_attempt_1.py\", line 260, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-31/solution_attempt_1.py\", line 152, in main\n    model_df = pd.read_sql(feature_sql, conn)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 708, in read_sql\n    return pandas_sql.read_query(\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2728, in read_query\n    cursor = self.execute(sql, params)\n  File \"/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/pandas/io/sql.py\", line 2676, in execute\n    raise ex from exc\npandas.errors.DatabaseError: Execution failed on sql '\n    WITH lead_base AS (\n        SELECT \n            lead_id,\n            country,\n            company_size,\n            industry,\n            created_date,\n            _actual_conversion_date,\n            julianday('2023-06-01') - julianday(created_date) AS lead_age_days\n        FROM leads\n    ),\n    interaction_features AS (\n        SELECT \n            l.lead_id,\n            SUM(CASE WHEN i.interaction_type = 'demo_request' \n                     AND julianday('2023-06-01') - julianday(i.interaction_date) BETWEEN 0 AND 30 \n                     THEN 1 ELSE 0 END) AS num_demo_requests_prev_30d,\n            SUM(CASE WHEN i.interaction_type = 'demo_request' \n                     AND julianday('2023-06-01') - julianday(i.interaction_date) BETWEEN 0 AND 60 \n                     THEN 1 ELSE 0 END) AS num_demo_requests_prev_60d,\n            SUM(CASE WHEN i.interaction_type = 'support_ticket' \n                     AND julianday('2023-06-01') - julianday(i.interaction_date) BETWEEN 0 AND 30 \n                     THEN 1 ELSE 0 END) AS num_support_tickets_prev_30d,\n            SUM(CASE WHEN i.interaction_type = 'email_open' \n                     AND julianday('2023-06-01') - julianday(i.interaction_date) BETWEEN 0 AND 30 \n                     THEN 1 ELSE 0 END) AS num_email_opens_prev_30d,\n            SUM(CASE WHEN i.interaction_type = 'pricing_page_visit' \n                     AND julianday('2023-06-01') - julianday(i.interaction_date) BETWEEN 0 AND 30 \n                     THEN 1 ELSE 0 END) AS num_pricing_visits_prev_30d,\n            COUNT(i.interaction_id) AS total_interactions_all_time\n        FROM lead_base l\n        LEFT JOIN interactions i ON l.lead_id = i.lead_id \n             AND i.interaction_date <= '2023-06-01'\n        GROUP BY l.lead_id\n    )\n    SELECT \n        lb.*,\n        COALESCE(inf.num_demo_requests_prev_30d, 0) AS num_demo_requests_prev_30d,\n        COALESCE(inf.num_demo_requests_prev_60d, 0) AS num_demo_requests_prev_60d,\n        COALESCE(inf.num_support_tickets_prev_30d, 0) AS num_support_tickets_prev_30d,\n        COALESCE(inf.num_email_opens_prev_30d, 0) AS num_email_opens_prev_30d,\n        COALESCE(inf.num_pricing_visits_prev_30d, 0) AS num_pricing_visits_prev_30d,\n        COALESCE(inf.total_interactions_all_time, 0) AS total_interactions_all_time\n    FROM lead_base lb\n    LEFT JOIN interaction_features inf ON lb.lead_id = inf.lead_id\n    ': no such column: i.interaction_id\n",
+      "review": {
+        "score": 0.4,
+        "pass": false,
+        "short_feedback": "Pipeline crashes due to a non-existent column reference ('i.interaction_id') in the SQL query.",
+        "detailed_feedback": "The candidate code successfully defines the synthetic dataset generation, feature store setup, and scikit-learn modeling pipeline. However, it fails at execution time with a sqlite3.OperationalError: 'no such column: i.interaction_id'. In the generate_synthetic_data function, the interactions DataFrame is created without an 'interaction_id' column, but the SQL query attempts to call COUNT(i.interaction_id). Replacing this with COUNT(i.lead_id) or COUNT(*) would resolve the issue. Due to this unhandled runtime exception, the entire script fails.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 2,
+      "code_file": "solution_attempt_2.py",
+      "stdout": "Generating synthetic relational dataset...\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-31/solution_attempt_2.py\", line 260, in <module>\n    main()\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-31/solution_attempt_2.py\", line 181, in main\n    df_leads, df_interactions = generate_synthetic_data(n_leads=3000)\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-31/solution_attempt_2.py\", line 27, in generate_synthetic_data\n    lead_ids = [f\"L_{i:05d}\" | str(i) for i in range(1, n_leads + 1)]\n  File \"/home/runner/work/ai-daily-runner/ai-daily-runner/workspace/2026-12-31/solution_attempt_2.py\", line 27, in <listcomp>\n    lead_ids = [f\"L_{i:05d}\" | str(i) for i in range(1, n_leads + 1)]\nTypeError: unsupported operand type(s) for |: 'str' and 'str'\n",
+      "review": {
+        "score": 0.0,
+        "pass": false,
+        "short_feedback": "Runtime error due to invalid string concatenation operator '|' in list comprehension.",
+        "detailed_feedback": "The candidate code throws a TypeError during execution because of an invalid attempt to use the bitwise OR operator '|' for string concatenation (`f\"L_{i:05d}\" | str(i)`) inside a list comprehension on line 27. Even though a commented-out correction was partially left above it, the active line failed. Once this minor syntax/operator bug is fixed, the rest of the pipeline appears well-structured for SQL time-series feature engineering and scikit-learn modeling.",
+        "needs_retry": true
+      }
+    },
+    {
+      "attempt": 3,
+      "code_file": "solution_attempt_3.py",
+      "stdout": "=== Step 1 & 2: Generating Synthetic Relational Dataset ===\nGenerated 2500 leads and 15000 interactions.\n\n=== Step 3: Engineering Time-Series Features via SQL ===\nExtracted features for 2500 leads eligible as of cutoff 2023-06-01.\n\n=== Step 4: Constructing the Binary Target Variable ===\nTarget Distribution:\nwill_convert_next_30d\n0    2398\n1     102\nName: count, dtype: int64\nConversion Rate: 0.0408\n\n=== Step 5 & 6: Data Imputation, Preprocessing & Transformation ===\nNumerical features: ['num_demo_requests_prev_30d', 'num_demo_requests_prev_60d', 'num_email_opens_prev_30d', 'num_website_visits_prev_30d', 'num_support_tickets_prev_30d', 'total_historical_interactions']\nCategorical features: ['country', 'company_size', 'industry']\n\n=== Step 7: Training the Binary Classification Model ===\n\n=== Step 8: Evaluating Model Performance ===\nValidation PR-AUC: 0.0383\nOptimal Decision Threshold (by F1): 0.2063\n\nClassification Report at Optimal Threshold:\n               precision    recall  f1-score   support\n\nNon-Converter       0.98      0.33      0.50       600\n    Converter       0.05      0.80      0.09        25\n\n     accuracy                           0.35       625\n    macro avg       0.51      0.57      0.29       625\n weighted avg       0.94      0.35      0.48       625\n\nConfusion Matrix:\n[[199 401]\n [  5  20]]\n\nPrecision @ Top 50 Leads: 0.0200\nPipeline execution completed successfully.\n",
+      "stderr": "",
+      "review": {
+        "score": 0.45,
+        "pass": false,
+        "short_feedback": "Pipeline runs without error, but suffers from a severe data leakage / join logic flaw resulting in near-zero PR-AUC.",
+        "detailed_feedback": "The candidate code successfully implements synthetic data generation, SQLite time-series feature engineering, preprocessing pipelines, and evaluation metrics. However, there is a major logical flaw in the SQL query: `LEFT JOIN interactions i ON l.lead_id = i.lead_id WHERE i.timestamp <= '{cutoff_str}'`. Because of the `WHERE` clause filtering on the joined table (`i.timestamp`), this effectively turns the `LEFT JOIN` into an `INNER JOIN`, discarding all leads that have zero historical interactions before the cutoff date. This drastically skews the target distribution in the extracted features (leaving only 102 converters out of 2,500 leads, creating an extreme and unrepresentative distribution) and breaks the model's ability to learn meaningful patterns, resulting in a poor validation PR-AUC of 0.0383 and a useless classifier. To fix this, historical interaction filters must be applied inside the aggregation logic or the conditional sums before joining, rather than filtering out base leads in a global `WHERE` clause.",
+        "needs_retry": true
+      }
+    }
+  ]
+}
