@@ -1,0 +1,92 @@
+--- Step 1: Generate Synthetic Dataset ---
+Generated 2500 leads and 15000 interactions.
+
+--- Step 2: Define Cutoff and Target Generation via SQLite ---
+Global Prediction Cutoff Date: 2023-09-01
+Extracted dataset shape: (2432, 11)
+Target distribution:
+will_convert_next_30d
+0    0.979441
+1    0.020559
+Name: proportion, dtype: float64
+
+--- Step 3: Design Imputation and Preprocessing Pipelines ---
+Numeric features: ['lead_age_at_cutoff_days', 'total_interactions_prev_all', 'num_demo_requests_prev_60d', 'num_email_clicks_prev_30d', 'num_pricing_views_prev_30d', 'total_interactions_prev_14d']
+Categorical features: ['country', 'company_size', 'lead_source']
+
+--- Step 4: Split Data and Handle Class Imbalance ---
+Training set shape: (1945, 9), Test set shape: (487, 9)
+Train positive class ratio: 0.0206
+Test positive class ratio: 0.0205
+
+--- Step 5: Train and Tune Baseline Classifiers ---
+
+Training Logistic Regression...
+
+Training Random Forest...
+
+Training Gradient Boosting...
+
+--- Step 6: Evaluate Model Performance ---
+
+================ Evaluation for Logistic Regression ================
+ROC-AUC : 0.7577
+PR-AUC  : 0.0425
+Optimal Threshold (Max F1): 0.4447 (F1: 0.1059)
+
+Confusion Matrix:
+[[326 151]
+ [  1   9]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      0.68      0.81       477
+           1       0.06      0.90      0.11        10
+
+    accuracy                           0.69       487
+   macro avg       0.53      0.79      0.46       487
+weighted avg       0.98      0.69      0.80       487
+
+
+================ Evaluation for Random Forest ================
+ROC-AUC : 0.7718
+PR-AUC  : 0.0598
+Optimal Threshold (Max F1): 0.2700 (F1: 0.1250)
+
+Confusion Matrix:
+[[472   5]
+ [  9   1]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.99      0.99       477
+           1       0.17      0.10      0.12        10
+
+    accuracy                           0.97       487
+   macro avg       0.57      0.54      0.56       487
+weighted avg       0.96      0.97      0.97       487
+
+
+================ Evaluation for Gradient Boosting ================
+ROC-AUC : 0.7768
+PR-AUC  : 0.0456
+Optimal Threshold (Max F1): 0.0199 (F1: 0.1119)
+
+Confusion Matrix:
+[[352 125]
+ [  2   8]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.74      0.85       477
+           1       0.06      0.80      0.11        10
+
+    accuracy                           0.74       487
+   macro avg       0.53      0.77      0.48       487
+weighted avg       0.98      0.74      0.83       487
+
+
+Pipeline execution complete successfully.

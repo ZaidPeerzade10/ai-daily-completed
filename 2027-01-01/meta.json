@@ -1,0 +1,27 @@
+{
+  "date": "2027-01-01",
+  "timestamp": "2027-01-01T13:05:11.150331Z",
+  "task": {
+    "task": "Develop a machine learning pipeline to predict if a sales lead will **convert into a customer** within the next 30 days (binary classification), based on lead demographics, company attributes, and historical interaction patterns up to a specific cutoff date.",
+    "focus": "Time-series feature engineering (SQL), binary classification, data imputation, scaling, one-hot encoding, model evaluation with imbalanced data.",
+    "dataset": "Synthetic data for sales leads and their interactions.",
+    "hint": "When creating synthetic `_actual_conversion_date`, ensure it's `pd.NaT` for non-converters. For SQL aggregation, use `julianday()` for date comparisons and `CASE WHEN` for conditional counts (e.g., `num_demo_requests_prev_60d`). Remember to `LEFT JOIN` historical aggregates to ensure all leads are present. For the binary target, `GLOBAL_PREDICTION_CUTOFF_DATE` and `_actual_conversion_date` will determine `will_convert_next_30d`.",
+    "date": "2026-06-26",
+    "timestamp": "2026-06-26T07:42:46.939066Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "code_file": "solution_attempt_1.py",
+      "stdout": "--- Step 1: Generate Synthetic Dataset ---\nGenerated 2500 leads and 15000 interactions.\n\n--- Step 2: Define Cutoff and Target Generation via SQLite ---\nGlobal Prediction Cutoff Date: 2023-09-01\nExtracted dataset shape: (2432, 11)\nTarget distribution:\nwill_convert_next_30d\n0    0.979441\n1    0.020559\nName: proportion, dtype: float64\n\n--- Step 3: Design Imputation and Preprocessing Pipelines ---\nNumeric features: ['lead_age_at_cutoff_days', 'total_interactions_prev_all', 'num_demo_requests_prev_60d', 'num_email_clicks_prev_30d', 'num_pricing_views_prev_30d', 'total_interactions_prev_14d']\nCategorical features: ['country', 'company_size', 'lead_source']\n\n--- Step 4: Split Data and Handle Class Imbalance ---\nTraining set shape: (1945, 9), Test set shape: (487, 9)\nTrain positive class ratio: 0.0206\nTest positive class ratio: 0.0205\n\n--- Step 5: Train and Tune Baseline Classifiers ---\n\nTraining Logistic Regression...\n\nTraining Random Forest...\n\nTraining Gradient Boosting...\n\n--- Step 6: Evaluate Model Performance ---\n\n================ Evaluation for Logistic Regression ================\nROC-AUC : 0.7577\nPR-AUC  : 0.0425\nOptimal Threshold (Max F1): 0.4447 (F1: 0.1059)\n\nConfusion Matrix:\n[[326 151]\n [  1   9]]\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       1.00      0.68      0.81       477\n           1       0.06      0.90      0.11        10\n\n    accuracy                           0.69       487\n   macro avg       0.53      0.79      0.46       487\nweighted avg       0.98      0.69      0.80       487\n\n\n================ Evaluation for Random Forest ================\nROC-AUC : 0.7718\nPR-AUC  : 0.0598\nOptimal Threshold (Max F1): 0.2700 (F1: 0.1250)\n\nConfusion Matrix:\n[[472   5]\n [  9   1]]\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       0.98      0.99      0.99       477\n           1       0.17      0.10      0.12        10\n\n    accuracy                           0.97       487\n   macro avg       0.57      0.54      0.56       487\nweighted avg       0.96      0.97      0.97       487\n\n\n================ Evaluation for Gradient Boosting ================\nROC-AUC : 0.7768\nPR-AUC  : 0.0456\nOptimal Threshold (Max F1): 0.0199 (F1: 0.1119)\n\nConfusion Matrix:\n[[352 125]\n [  2   8]]\n\nClassification Report:\n              precision    recall  f1-score   support\n\n           0       0.99      0.74      0.85       477\n           1       0.06      0.80      0.11        10\n\n    accuracy                           0.74       487\n   macro avg       0.53      0.77      0.48       487\nweighted avg       0.98      0.74      0.83       487\n\n\nPipeline execution complete successfully.\n",
+      "stderr": "",
+      "review": {
+        "score": 0.95,
+        "pass": true,
+        "short_feedback": "The machine learning pipeline correctly handles synthetic lead conversion prediction, SQL time-series feature engineering, data preprocessing, and model evaluation under extreme class imbalance.",
+        "detailed_feedback": "The candidate's script effectively meets all the specified requirements. It creates a robust synthetic lead and interaction dataset, implements a proper time-series aggregation query using SQLite with cutoff logic, handles missing values and categorical encoding via scikit-learn pipelines, and evaluates multiple classifiers (Logistic Regression, Random Forest, Gradient Boosting) using suitable metrics for imbalanced datasets (ROC-AUC, PR-AUC, and threshold tuning via F1 score optimization). The code runs cleanly without errors and adheres to best practices in ML engineering.",
+        "needs_retry": false
+      }
+    }
+  ]
+}
