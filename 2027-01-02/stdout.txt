@@ -1,0 +1,43 @@
+--- 1. Generating Synthetic Dataset & Defining Cutoff ---
+Global Prediction Cutoff Date: 2023-06-01
+
+--- 2. Executing Time-Series Feature Engineering via SQL ---
+Total leads loaded: 3000
+Target distribution (will_convert_next_30d):
+will_convert_next_30d
+0    0.977333
+1    0.022667
+Name: proportion, dtype: float64
+
+--- 3. Handling Missing Data & Feature Preparation ---
+Missing values per column before imputation:
+country                        0
+company_size                   0
+lead_source                    0
+num_demo_requests_prev_60d     0
+num_pricing_views_prev_30d     0
+total_interactions_prev_90d    0
+dtype: int64
+
+--- 4. & 5. Building Preprocessing & Imbalanced Pipeline ---
+
+--- 6. Training, Evaluation, and Validation ---
+Optimal Decision Threshold (maximizing F1): 0.5034
+
+ROC-AUC Score: 0.5328
+F1-Score at optimal threshold: 0.0677
+
+Confusion Matrix (at optimal threshold):
+[[436 297]
+ [  6  11]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.59      0.74       733
+           1       0.04      0.65      0.07        17
+
+    accuracy                           0.60       750
+   macro avg       0.51      0.62      0.40       750
+weighted avg       0.96      0.60      0.73       750
+
